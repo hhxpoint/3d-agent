@@ -83,9 +83,10 @@ Prints `sculta <version>` and the `Sculta-Pipe` header.
 
 Sculta's MCP server exposes **4 tools** (`eval`, `inspect`, `tx`, `export`) in under 800 tokens.
 
-Choose the command matching Step 3:
-- **Path A (npm WASM):** command `"npx"`, args `["-y", "-p", "sculta-3d", "sculta-mcp"]`
-- **Path B (native binary):** command `"/absolute/path/to/sculta-mcp"`, args `[]`
+Choose the command matching Step 3 (always pass `--root` so `load()`/`import()` and exports stay inside the project folder; the folder must already exist):
+- **Path A (npm WASM):** command `"npx"`, args `["-y", "-p", "sculta-3d", "sculta-mcp", "--root", "<project dir>"]`
+- **Path B (native binary):** command `"/absolute/path/to/sculta-mcp"`, args `["--root", "<project dir>"]`
+- Repeatable `--root DIR` allows several folders; `SCULTA_MCP_ROOT=DIR1:DIR2` (`;` on Windows) is the env-var equivalent. Without `--root` the server can read/write any path the user can.
 
 Before editing any config file, show the exact snippet to the person and wait for approval:
 
@@ -95,20 +96,20 @@ Before editing any config file, show the exact snippet to the person and wait fo
     "mcpServers": {
       "sculta": {
         "command": "npx",
-        "args": ["-y", "-p", "sculta-3d", "sculta-mcp"]
+        "args": ["-y", "-p", "sculta-3d", "sculta-mcp", "--root", "<project dir>"]
       }
     }
   }
   ```
 - **Claude Code CLI** (ask before running):
   ```sh
-  claude mcp add sculta -- npx -y -p sculta-3d sculta-mcp
+  claude mcp add sculta -- npx -y -p sculta-3d sculta-mcp --root <project dir>
   ```
 - **Codex (`~/.codex/config.toml`)** (ask before editing):
   ```toml
   [mcp_servers.sculta]
   command = "npx"
-  args = ["-y", "-p", "sculta-3d", "sculta-mcp"]
+  args = ["-y", "-p", "sculta-3d", "sculta-mcp", "--root", "<project dir>"]
   ```
 
 **Check:** Probe the MCP stdio server directly without touching the person's IDE (replace `npx -y -p sculta-3d sculta-mcp` with the native `sculta-mcp` path for Path B):
@@ -117,7 +118,7 @@ Before editing any config file, show the exact snippet to the person and wait fo
 printf '%s\n%s\n' \
   '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
   '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
-  | npx -y -p sculta-3d sculta-mcp
+  | npx -y -p sculta-3d sculta-mcp --root <project dir>
 ```
 
 Confirm the second JSON line lists all 4 tools: `eval`, `inspect`, `tx`, and `export`. Tell the person if their MCP client needs a reload/restart to pick up the new server.

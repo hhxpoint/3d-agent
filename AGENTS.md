@@ -19,11 +19,13 @@ Add to your MCP client config (Claude Code, Cursor, Codex, Antigravity, etc.) â€
   "mcpServers": {
     "sculta": {
       "command": "npx",
-      "args": ["-y", "-p", "sculta-3d", "sculta-mcp"]
+      "args": ["-y", "-p", "sculta-3d", "sculta-mcp", "--root", "<project dir>"]
     }
   }
 }
 ```
+
+> **File access (`--root`)**: pass `--root <project dir>` (repeatable; or set `SCULTA_MCP_ROOT=DIR1:DIR2`, `;` on Windows) so `load()`/`import()` and `eval(out=[...])`/`export` are confined to that folder. The folder must already exist. Without `--root` the server can read and write any path the user can.
 
 > Also see [`docs/agent-setup.md`](docs/agent-setup.md) for an agent-driven interactive setup runbook and [`SKILL.md`](SKILL.md) for a compact, drop-in Agent Skill file ready for LLM skill loaders.
 

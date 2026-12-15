@@ -14,13 +14,13 @@ For a standalone CAD operation, use Sculta directly or define a Sculta product. 
 ## 1. Choose Your Interface
 
 ### Option A — MCP Server (preferred for iterative modeling)
-Connect `sculta-mcp` (native binary) or `npx -y -p sculta-3d sculta-mcp` (zero-install WASM via npm):
+Connect `sculta-mcp` (native binary) or `npx -y -p sculta-3d sculta-mcp` (zero-install WASM via npm). Always pass `--root <project dir>` (or `SCULTA_MCP_ROOT`) so `load()`/`import()` and exports stay inside the project folder:
 ```json
 {
   "mcpServers": {
     "sculta": {
       "command": "npx",
-      "args": ["-y", "-p", "sculta-3d", "sculta-mcp"]
+      "args": ["-y", "-p", "sculta-3d", "sculta-mcp", "--root", "<project dir>"]
     }
   }
 }
