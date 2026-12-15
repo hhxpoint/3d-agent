@@ -17,11 +17,22 @@ if [[ -z "$BLENDER" ]] && command -v blender >/dev/null 2>&1; then
   BLENDER="$(command -v blender)"
 fi
 if [[ -z "$BLENDER" ]]; then
-  for c in \
-    "$ROOT"/../.tools/blender-*/blender.exe \
-    "$ROOT"/../.tools/blender-*/blender \
-    "$ROOT"/.tools/blender-*/blender.exe \
-    "$ROOT"/.tools/blender-*/blender; do
+  DRV_MAJOR="$(nvidia-smi --query-gpu=driver_version --format=csv,noheader 2>/dev/null | head -n1 | cut -d. -f1 || true)"
+  if [[ -n "$DRV_MAJOR" && "$DRV_MAJOR" =~ ^[0-9]+$ && "$DRV_MAJOR" -lt 580 ]]; then
+    # Blender 5.x needs NVIDIA driver >= 580; on older drivers Cycles silently falls back to CPU.
+    CANDS=(
+      "$ROOT"/../.tools/blender-4.*/blender.exe "$ROOT"/../.tools/blender-4.*/blender
+      "$ROOT"/.tools/blender-4.*/blender.exe "$ROOT"/.tools/blender-4.*/blender
+      "$ROOT"/../.tools/blender-*/blender.exe "$ROOT"/../.tools/blender-*/blender
+      "$ROOT"/.tools/blender-*/blender.exe "$ROOT"/.tools/blender-*/blender
+    )
+  else
+    CANDS=(
+      "$ROOT"/../.tools/blender-*/blender.exe "$ROOT"/../.tools/blender-*/blender
+      "$ROOT"/.tools/blender-*/blender.exe "$ROOT"/.tools/blender-*/blender
+    )
+  fi
+  for c in "${CANDS[@]}"; do
     if [[ -x "$c" ]]; then BLENDER="$c"; break; fi
   done
 fi

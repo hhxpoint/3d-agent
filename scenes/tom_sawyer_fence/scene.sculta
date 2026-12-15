@@ -6,9 +6,22 @@ lawn = box(10.4, 7.0, 0.08, z0=-0.08) | mat("lawn", color=(0.32, 0.56, 0.24), ro
 sidewalk = box(9.2, 1.20, 0.05, z0=0.0, at=(0, 1.05, 0)) | mat("sidewalk", color=(0.83, 0.80, 0.73), roughness=0.86)
 
 # ---------- Aunt Polly's board fence: left part whitewashed, right part still bare wood ----------
-fence_painted = box(4.0, 0.10, 2.15, z0=0.0, at=(-1.5, 0.40, 0)) | mat("whitewash", color=(0.94, 0.93, 0.88), roughness=0.72)
-fence_bare = box(3.0, 0.10, 2.15, z0=0.0, at=(2.0, 0.40, 0)) | mat("fence_wood", color=(0.58, 0.40, 0.24), roughness=0.82)
-fence_fresh = box(0.72, 0.02, 1.20, at=(0.88, 0.467, 1.10)) | mat("whitewash", color=(0.94, 0.93, 0.88), roughness=0.72)
+board_p1 = box(0.4888, 0.10, 2.170, z0=0.0, at=(-3.2556, 0.40, 0)) | mat("whitewash", color=(0.94, 0.93, 0.88), roughness=0.72)
+board_p2 = box(0.4888, 0.10, 2.135, z0=0.0, at=(-2.7548, 0.40, 0)) | mat("whitewash_warm", color=(0.91, 0.89, 0.83), roughness=0.74)
+board_p3 = box(0.4888, 0.10, 2.155, z0=0.0, at=(-2.2541, 0.40, 0)) | mat("whitewash", color=(0.94, 0.93, 0.88), roughness=0.72)
+board_p4 = box(0.4888, 0.10, 2.170, z0=0.0, at=(-1.7533, 0.40, 0)) | mat("whitewash_warm", color=(0.91, 0.89, 0.83), roughness=0.74)
+board_p5 = box(0.4888, 0.10, 2.135, z0=0.0, at=(-1.2526, 0.40, 0)) | mat("whitewash", color=(0.94, 0.93, 0.88), roughness=0.72)
+board_p6 = box(0.4888, 0.10, 2.155, z0=0.0, at=(-0.7518, 0.40, 0)) | mat("whitewash_warm", color=(0.91, 0.89, 0.83), roughness=0.74)
+board_p7 = box(0.4888, 0.10, 2.170, z0=0.0, at=(-0.2511, 0.40, 0)) | mat("whitewash", color=(0.94, 0.93, 0.88), roughness=0.72)
+board_p8 = box(0.4888, 0.10, 2.135, z0=0.0, at=(0.2497, 0.40, 0)) | mat("whitewash_warm", color=(0.91, 0.89, 0.83), roughness=0.74)
+board_b1 = box(0.49, 0.10, 2.165, z0=0.0, at=(0.745, 0.40, 0)) | mat("fence_wood_a", color=(0.58, 0.40, 0.24), roughness=0.82)
+board_b2 = box(0.49, 0.10, 2.140, z0=0.0, at=(1.247, 0.40, 0)) | mat("fence_wood_b", color=(0.52, 0.35, 0.20), roughness=0.84)
+board_b3 = box(0.49, 0.10, 2.165, z0=0.0, at=(1.749, 0.40, 0)) | mat("fence_wood_c", color=(0.61, 0.43, 0.26), roughness=0.80)
+board_b4 = box(0.49, 0.10, 2.140, z0=0.0, at=(2.251, 0.40, 0)) | mat("fence_wood_a", color=(0.58, 0.40, 0.24), roughness=0.82)
+board_b5 = box(0.49, 0.10, 2.165, z0=0.0, at=(2.753, 0.40, 0)) | mat("fence_wood_b", color=(0.52, 0.35, 0.20), roughness=0.84)
+board_b6 = box(0.49, 0.10, 2.140, z0=0.0, at=(3.255, 0.40, 0)) | mat("fence_wood_c", color=(0.61, 0.43, 0.26), roughness=0.80)
+fence_fresh_1 = box(0.44, 0.02, 1.20, at=(0.745, 0.467, 1.10)) | mat("whitewash", color=(0.94, 0.93, 0.88), roughness=0.72)
+fence_fresh_2 = box(0.40, 0.02, 1.20, at=(1.220, 0.467, 1.10)) | mat("whitewash", color=(0.94, 0.93, 0.88), roughness=0.72)
 post_l = union([
   box(0.16, 0.16, 2.30, z0=0.0, at=(-3.60, 0.36, 0)),
   box(0.22, 0.22, 0.07, z0=2.30, at=(-3.60, 0.36, 0))
@@ -19,12 +32,22 @@ post_r = union([
 ]) | mat("post_wood", color=(0.42, 0.29, 0.17), roughness=0.80)
 
 # ---------- summer tree (foreground-left shade) ----------
-tree_trunk = cyl(0.16, 1.50, segs=24, z0=0.0, at=(-2.55, 2.00, 0)) | mat("bark", color=(0.42, 0.29, 0.17), roughness=0.88)
+tree_trunk = cyl(0.16, 1.68, segs=24, z0=0.0, at=(-2.55, 2.00, 0)) | mat("bark", color=(0.42, 0.29, 0.17), roughness=0.88)
 tree_canopy = union([
-  sphere(0.72, segs=32, rings=20, at=(-2.55, 2.00, 2.22)),
-  sphere(0.58, segs=32, rings=20, at=(-1.95, 1.95, 2.35)),
-  sphere(0.52, segs=32, rings=20, at=(-2.95, 2.15, 2.42)),
-  sphere(0.48, segs=32, rings=20, at=(-2.35, 2.35, 2.55))
+  sphere(0.62, segs=24, rings=16, at=(-2.55, 2.0, 2.3)),
+  sphere(0.52, segs=24, rings=16, at=(-1.95, 1.95, 2.35)),
+  sphere(0.5, segs=24, rings=16, at=(-3.05, 2.12, 2.42)),
+  sphere(0.46, segs=24, rings=16, at=(-2.35, 2.35, 2.6)),
+  sphere(0.44, segs=24, rings=16, at=(-2.75, 2.25, 2.72)),
+  sphere(0.42, segs=24, rings=16, at=(-2.2, 2.15, 2.62)),
+  sphere(0.42, segs=24, rings=16, at=(-2.95, 1.85, 2.28)),
+  sphere(0.4, segs=24, rings=16, at=(-2.55, 1.72, 2.42)),
+  sphere(0.36, segs=24, rings=16, at=(-1.72, 2.12, 2.18)),
+  sphere(0.34, segs=24, rings=16, at=(-3.28, 2.22, 2.15)),
+  sphere(0.34, segs=24, rings=16, at=(-2.05, 1.78, 2.05)),
+  sphere(0.34, segs=24, rings=16, at=(-2.98, 2.35, 2.78)),
+  sphere(0.36, segs=24, rings=16, at=(-2.42, 2.5, 2.45)),
+  sphere(0.28, segs=24, rings=16, at=(-2.25, 2.1, 2.86))
 ]) | mat("foliage", color=(0.24, 0.52, 0.22), roughness=0.82)
 
 # ---------- wooden crate Tom sits on ----------
@@ -34,6 +57,7 @@ crate = box(0.56, 0.44, 0.42, z0=0.05, at=(-0.95, 1.42, 0)) | mat("crate_wood", 
 # blue denim overalls: hips + bib torso + two dangling legs (one connected solid)
 tom_overalls = union([
   box(0.40, 0.28, 0.15, at=(-0.95, 1.40, 0.55)),
+  box(0.15, 0.04, 0.10, at=(-0.95, 1.568, 0.86)),
   cyl(0.17, 0.38, segs=24, z0=0.60, at=(-0.95, 1.40, 0)),
   tube([(-1.07, 1.40, 0.58), (-1.10, 1.78, 0.57), (-1.10, 1.74, 0.245)], r=0.075),
   tube([(-0.83, 1.40, 0.58), (-0.80, 1.78, 0.57), (-0.80, 1.74, 0.245)], r=0.075)
@@ -72,6 +96,13 @@ tom_hat = union([
   cyl(0.34, 0.03, segs=44, z0=1.498, at=(-0.95, 1.41, 0)),
   cone(0.165, 0.125, 0.17, segs=32, z0=1.518, at=(-0.95, 1.41, 0))
 ]) | mat("straw", color=(0.93, 0.80, 0.45), roughness=0.72)
+tom_hat_band = pipe(0.176, 0.165, 0.05, segs=44, z0=1.535, at=(-0.95, 1.41, 0)) | mat("hat_band", color=(0.78, 0.20, 0.16), roughness=0.60)
+tom_hair_1 = sphere(0.032, segs=18, rings=12, at=(-0.950, 1.571, 1.444)) | mat("tom_hair", color=(0.50, 0.28, 0.15), roughness=0.70)
+tom_hair_2 = sphere(0.032, segs=18, rings=12, at=(-1.062, 1.522, 1.450)) | mat("tom_hair", color=(0.50, 0.28, 0.15), roughness=0.70)
+tom_hair_3 = sphere(0.032, segs=18, rings=12, at=(-0.838, 1.522, 1.450)) | mat("tom_hair", color=(0.50, 0.28, 0.15), roughness=0.70)
+tom_button_l = sphere(0.022, segs=14, rings=10, at=(-1.040, 1.574, 0.955)) | mat("brass", color=(0.85, 0.68, 0.25), metallic=0.9, roughness=0.25)
+tom_button_r = sphere(0.022, segs=14, rings=10, at=(-0.860, 1.574, 0.955)) | mat("brass", color=(0.85, 0.68, 0.25), metallic=0.9, roughness=0.25)
+apple_leaf = icosphere(0.03, subdiv=0) | scale(1.5, 0.5, 0.9) | move(-0.805, 1.715, 1.305) | mat("leaf_green", color=(0.34, 0.58, 0.22), roughness=0.65)
 
 # the apple (Ben's apple, now Tom's)
 apple = sphere(0.075, segs=28, rings=18, at=(-0.87, 1.715, 1.20)) | mat("apple_red", color=(0.82, 0.14, 0.12), roughness=0.35)
@@ -110,6 +141,8 @@ ben_eye_l = sphere(0.024, segs=16, rings=12, at=(0.881, 0.634, 1.290)) | mat("ey
 ben_eye_r = sphere(0.024, segs=16, rings=12, at=(1.019, 0.634, 1.290)) | mat("eye_brown", color=(0.20, 0.13, 0.10), roughness=0.3)
 
 # old flat cap with a small front visor
+
+ben_hair = icosphere(0.11, subdiv=1) | scale(1.15, 0.35, 1.25) | move(0.95, 0.9955, 1.23) | mat("ben_hair", color=(0.24, 0.16, 0.10), roughness=0.72)
 ben_cap = union([
   cyl(0.20, 0.028, segs=36, z0=1.397, at=(0.95, 0.80, 0)),
   cyl(0.155, 0.085, segs=32, z0=1.401, at=(0.95, 0.80, 0)),
@@ -153,3 +186,47 @@ tin_soldier = union([
 # a couple of bright wildflower tufts on the lawn for colour
 flower_yellow = sphere(0.085, segs=20, rings=14, at=(2.55, 2.00, 0.085)) | mat("flower_yellow", color=(0.98, 0.80, 0.20), roughness=0.7)
 flower_pink = sphere(0.075, segs=20, rings=14, at=(-1.90, 2.45, 0.075)) | mat("flower_pink", color=(0.95, 0.45, 0.58), roughness=0.7)
+
+
+# ======================= natural details (grass, flowers, bush, pebbles, fallen leaves) =======================
+grass_01 = cone(0.085, 0.018, 0.16, segs=8, z0=0.0, at=(-3.5, 1.85, 0)) | mat("grass_a", color=(0.3, 0.56, 0.22), roughness=0.85)
+grass_02 = cone(0.085, 0.018, 0.16, segs=8, z0=0.0, at=(-3.0, 2.42, 0)) | mat("grass_b", color=(0.4, 0.64, 0.26), roughness=0.85)
+grass_03 = cone(0.085, 0.018, 0.16, segs=8, z0=0.0, at=(-2.05, 1.75, 0)) | mat("grass_a", color=(0.3, 0.56, 0.22), roughness=0.85)
+grass_04 = cone(0.085, 0.018, 0.16, segs=8, z0=0.0, at=(-1.55, 1.82, 0)) | mat("grass_b", color=(0.4, 0.64, 0.26), roughness=0.85)
+grass_05 = cone(0.085, 0.018, 0.16, segs=8, z0=0.0, at=(-0.9, 1.78, 0)) | mat("grass_a", color=(0.3, 0.56, 0.22), roughness=0.85)
+grass_06 = cone(0.085, 0.018, 0.16, segs=8, z0=0.0, at=(-0.25, 1.84, 0)) | mat("grass_b", color=(0.4, 0.64, 0.26), roughness=0.85)
+grass_07 = cone(0.085, 0.018, 0.16, segs=8, z0=0.0, at=(0.35, 1.8, 0)) | mat("grass_a", color=(0.3, 0.56, 0.22), roughness=0.85)
+grass_08 = cone(0.085, 0.018, 0.16, segs=8, z0=0.0, at=(1.15, 1.84, 0)) | mat("grass_b", color=(0.4, 0.64, 0.26), roughness=0.85)
+grass_09 = cone(0.085, 0.018, 0.16, segs=8, z0=0.0, at=(1.75, 1.78, 0)) | mat("grass_a", color=(0.3, 0.56, 0.22), roughness=0.85)
+grass_10 = cone(0.085, 0.018, 0.16, segs=8, z0=0.0, at=(2.2, 1.85, 0)) | mat("grass_b", color=(0.4, 0.64, 0.26), roughness=0.85)
+grass_11 = cone(0.085, 0.018, 0.16, segs=8, z0=0.0, at=(-3.65, 2.35, 0)) | mat("grass_a", color=(0.3, 0.56, 0.22), roughness=0.85)
+grass_12 = cone(0.085, 0.018, 0.16, segs=8, z0=0.0, at=(1.4, 2.5, 0)) | mat("grass_b", color=(0.4, 0.64, 0.26), roughness=0.85)
+grass_13 = cone(0.085, 0.018, 0.16, segs=8, z0=0.0, at=(0.85, 2.15, 0)) | mat("grass_a", color=(0.3, 0.56, 0.22), roughness=0.85)
+mf_01 = sphere(0.06, segs=20, rings=14, at=(-3.3, 2.05, 0.06)) | mat("flower_violet", color=(0.62, 0.42, 0.82), roughness=0.70)
+mf_02 = sphere(0.055, segs=20, rings=14, at=(-2.85, 1.82, 0.055)) | mat("flower_white", color=(0.97, 0.96, 0.92), roughness=0.70)
+mf_03 = sphere(0.05, segs=20, rings=14, at=(-2.3, 1.92, 0.05)) | mat("flower_yellow", color=(0.98, 0.8, 0.22), roughness=0.70)
+mf_04 = sphere(0.06, segs=20, rings=14, at=(-1.25, 1.95, 0.06)) | mat("flower_red", color=(0.9, 0.3, 0.28), roughness=0.70)
+mf_05 = sphere(0.06, segs=20, rings=14, at=(0.75, 2.35, 0.06)) | mat("flower_white", color=(0.97, 0.96, 0.92), roughness=0.70)
+mf_06 = sphere(0.055, segs=20, rings=14, at=(1.35, 2.1, 0.055)) | mat("flower_pink", color=(0.95, 0.45, 0.58), roughness=0.70)
+mf_07 = sphere(0.06, segs=20, rings=14, at=(1.95, 1.95, 0.06)) | mat("flower_yellow", color=(0.98, 0.8, 0.22), roughness=0.70)
+mf_08 = sphere(0.055, segs=20, rings=14, at=(-0.15, 2.3, 0.055)) | mat("flower_violet", color=(0.85, 0.62, 0.92), roughness=0.70)
+bush_a = union([
+  icosphere(0.30, subdiv=1) | move(2.55, 2.45, 0.312),
+  icosphere(0.22, subdiv=1) | move(2.31, 2.38, 0.232),
+  icosphere(0.20, subdiv=1) | move(2.79, 2.40, 0.212)
+]) | mat("bush_green", color=(0.18, 0.42, 0.20), roughness=0.82)
+pebble_1 = icosphere(0.045, subdiv=0) | scale(1.2, 1.0, 0.55) | move(1.62, 1.45, 0.07475000000000001) | mat("pebble_grey", color=(0.58, 0.56, 0.52), roughness=0.85)
+pebble_2 = icosphere(0.035, subdiv=0) | scale(1.2, 1.0, 0.55) | move(1.74, 1.33, 0.06925) | mat("pebble_grey", color=(0.58, 0.56, 0.52), roughness=0.85)
+pebble_3 = icosphere(0.036, subdiv=0) | scale(1.2, 1.0, 0.55) | move(-1.45, 1.42, 0.0698) | mat("pebble_grey", color=(0.58, 0.56, 0.52), roughness=0.85)
+fallen_1 = icosphere(0.075, subdiv=0) | scale(1.3 * 0.8, 1.0 * 0.8, 0.22) | rot(0, 0, 20) | move(-3.35, 2.18, 0.020) | mat("fallen_orange", color=(0.86, 0.52, 0.18), roughness=0.75)
+fallen_2 = icosphere(0.075, subdiv=0) | scale(1.3 * 0.72, 1.0 * 0.72, 0.22) | rot(0, 0, -30) | move(-2.0, 2.15, 0.020) | mat("fallen_brown", color=(0.62, 0.46, 0.2), roughness=0.75)
+fallen_3 = icosphere(0.075, subdiv=0) | scale(1.3 * 0.78, 1.0 * 0.78, 0.22) | rot(0, 0, 55) | move(-1.0, 2.25, 0.020) | mat("fallen_green", color=(0.5, 0.66, 0.26), roughness=0.75)
+fallen_4 = icosphere(0.075, subdiv=0) | scale(1.3 * 0.7, 1.0 * 0.7, 0.22) | rot(0, 0, -15) | move(1.65, 2.3, 0.020) | mat("fallen_red", color=(0.9, 0.44, 0.26), roughness=0.75)
+
+# butterflies (wings are separate parts; animated by anim.json in the GPU pass)
+bfly1_body = icosphere(0.010, subdiv=0) | scale(0.8, 0.8, 2.2) | move(1.75, 1.55, 0.98) | mat("bfly_body", color=(0.20, 0.14, 0.10), roughness=0.60)
+bfly1_wl = icosphere(0.030, subdiv=1) | scale(1.3, 0.18, 0.85) | move(1.7005, 1.55, 0.98) | mat("bfly_orange", color=(0.95, 0.55, 0.2), roughness=0.55)
+bfly1_wr = icosphere(0.030, subdiv=1) | scale(1.3, 0.18, 0.85) | move(1.7995, 1.55, 0.98) | mat("bfly_orange", color=(0.95, 0.55, 0.2), roughness=0.55)
+bfly2_body = icosphere(0.010, subdiv=0) | scale(0.8, 0.8, 2.2) | move(-1.95, 1.8, 1.08) | mat("bfly_body", color=(0.20, 0.14, 0.10), roughness=0.60)
+bfly2_wl = icosphere(0.030, subdiv=1) | scale(1.3, 0.18, 0.85) | move(-1.9995, 1.8, 1.08) | mat("bfly_yellow", color=(0.98, 0.82, 0.25), roughness=0.55)
+bfly2_wr = icosphere(0.030, subdiv=1) | scale(1.3, 0.18, 0.85) | move(-1.9005, 1.8, 1.08) | mat("bfly_yellow", color=(0.98, 0.82, 0.25), roughness=0.55)

@@ -1,0 +1,131 @@
+{
+  "frames": 24,
+  "fps": 12,
+  "camera": {
+    "sway_deg": 4.0,
+    "speed": 1
+  },
+  "sway": [
+    {
+      "prefix": "grass",
+      "amp_deg": 3.2,
+      "axis": "y",
+      "speed": 2,
+      "step": 0.6
+    },
+    {
+      "prefix": "mf_",
+      "amp_deg": 3.0,
+      "axis": "y",
+      "speed": 2,
+      "step": 0.7
+    },
+    {
+      "prefix": "flower_",
+      "amp_deg": 3.0,
+      "axis": "y",
+      "speed": 2,
+      "step": 0.7
+    },
+    {
+      "prefix": "bush",
+      "amp_deg": 1.2,
+      "axis": "y",
+      "speed": 1,
+      "step": 0.0
+    },
+    {
+      "prefix": "kite_tail",
+      "amp_deg": 4.0,
+      "axis": "z",
+      "speed": 2,
+      "step": 0.0
+    },
+    {
+      "prefix": "tree_canopy",
+      "amp_deg": 1.0,
+      "axis": "x",
+      "speed": 1,
+      "step": 0.0
+    },
+    {
+      "prefix": "canopy_sun",
+      "amp_deg": 1.0,
+      "axis": "x",
+      "speed": 1,
+      "step": 0.0
+    }
+  ],
+  "rotate": [
+    {
+      "prefix": "bfly1_wl",
+      "pivot": [
+        1.75,
+        1.55,
+        0.98
+      ],
+      "axis": "z",
+      "amp_deg": 55,
+      "speed": 6,
+      "sign": 1
+    },
+    {
+      "prefix": "bfly1_wr",
+      "pivot": [
+        1.75,
+        1.55,
+        0.98
+      ],
+      "axis": "z",
+      "amp_deg": 55,
+      "speed": 6,
+      "sign": -1
+    },
+    {
+      "prefix": "bfly2_wl",
+      "pivot": [
+        -1.95,
+        1.8,
+        1.08
+      ],
+      "axis": "z",
+      "amp_deg": 55,
+      "speed": 6,
+      "sign": 1
+    },
+    {
+      "prefix": "bfly2_wr",
+      "pivot": [
+        -1.95,
+        1.8,
+        1.08
+      ],
+      "axis": "z",
+      "amp_deg": 55,
+      "speed": 6,
+      "sign": -1
+    }
+  ],
+  "float": [
+    {
+      "prefix": "bfly1_",
+      "amp": [
+        0.16,
+        0.05,
+        0.09
+      ],
+      "speed": 1,
+      "phase": 0.4
+    },
+    {
+      "prefix": "bfly2_",
+      "amp": [
+        0.14,
+        0.04,
+        0.08
+      ],
+      "speed": 1,
+      "phase": 2.1
+    }
+  ]
+}

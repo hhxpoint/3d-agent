@@ -134,19 +134,23 @@ bash scripts/scene.sh scenes/<slug>/scene.sculta --preset hero --samples 256 --w
 |---|---|---|---|---|---|
 | `fast` | 关 | - | - | - | 整管线 ~0.2 s（eval ~10–40 ms） |
 | `standard` | auto | 96 | 1280×720 | standard（bloom + AgX M-H contrast） | 约 40–70 s |
-| `hero` | auto | 128 | 1600×900 | hero（更柔灯光/更深反弹/bloom） | **137.9 s**（128 spp / 1600×900） |
+| `hero` | auto | 128 | 1600×900 | hero（AgX Punchy/氛围光/bloom/更深反弹） | **约 12 s**（107 部件实测 11.9 s；需真 OptiX） |
+| `hero --animate` | auto | hero + 24 帧 896×504 | 定稿 + 循环 GIF | **约 115 s**（hero 12 s + GIF 87 s） |
 
-- GPU 模式：`--gpu auto`（默认，找到 Blender 就用 OptiX→CUDA→CPU 回退）/ `off` / `optix` / `cuda` / `cpu`；`--samples / --width / --height / --azimuth / --elevation / --lens / --zoom / --target / --exposure / --no-bloom / --transparent / --no-ground / --dof` 可覆盖 preset。
+- GPU 模式：`--gpu auto`（默认，找到 Blender 就用 OptiX→CUDA→CPU 回退）/ `off` / `optix` / `cuda` / `cpu`；`--samples / --width / --height / --azimuth / --elevation / --lens / --zoom / --target / --exposure / --no-bloom / --transparent / --no-ground / --dof / --mood` 可覆盖 preset。
+- **氛围光**：`--mood studio|morning|golden`（影棚 / 夏日晨光太阳 / 黄金时刻暖阳；后两者为太阳 + 天空渐变 + 柔光补光，户外场景必须使用，见 [scenes/DEMO_SPEC.md](../scenes/DEMO_SPEC.md)）。
+- **动图（Demo 必选）**：`--animate` 在 `<scene 目录>/anim.json` 驱动下渲染无缝循环帧并合成 `out/demo.gif`（`--anim-frames/--anim-fps/--anim-width/--anim-height/--anim-samples/--anim-quality/--anim-mood`）。`anim.json` 支持 `camera.{sway_deg,orbit_deg,speed}`、`sway`（植被绕自身中心轻摆）、`rotate`（蝴蝶振翅等绕 pivot 旋转）、`float`（漂浮）。规范与质量门槛见 [scenes/DEMO_SPEC.md](../scenes/DEMO_SPEC.md)。
 - 输出（默认 `<scene 目录>/out/<name>/`，可用 `--out-dir` 指定）：
+  - `demo.gif`（无缝循环动图，`--animate` 时生成；README 主展示）
   - `hero.png`（GPU 终图；无 GPU 时回退为 preview）
   - `preview.png`（CPU 四视图预览）
   - `blueprint.svg`（带尺寸三视图蓝图）
   - `scene.glb` + `--formats glb,step` 等（同一次 eval 导出）
-  - `manifest.json`（机器可读：状态/部件/lint/耗时/GPU 设备/所有输出路径）
-  - `summary.md`（人读摘要）、`eval.log`、`eval.json`、`gpu.log`
+  - `manifest.json`（机器可读：状态/部件/lint/耗时/GPU 设备/动画信息/所有输出路径）
+  - `summary.md`（人读摘要）、`eval.log`、`eval.json`、`gpu.log`、`anim.log`、`anim_frames/`
 - 退出码：eval 失败透传 sculta（1/2/3）；`--strict-lint` 有警告则退出 1 且跳过 GPU；显式 `--gpu` 失败退出 1。
-- 场景目录约定：`scenes/<slug>/` 放 `brief.md`（提示词/需求）+ `scene.sculta`，输出在 `out/`（`scripts/scene.sh <slug>` 也可直接写 slug）。
-- Agent 工作流：收到"生成一个 XX 场景"→ 拆部件写 `scenes/<slug>/scene.sculta` → `scene.sh <slug> --preset fast` 秒级验证并清 lint → `scene.sh <slug> --preset hero` 出终图 → 呈现 `hero.png` / `summary.md` / 模型路径。
+- 场景目录约定：`scenes/<slug>/` 放 `brief.md`（优化后的提示词 + 依据）+ `scene.sculta` + `anim.json`，输出在 `out/`（`scenes/<slug>/out/` 已 gitignore，成片精选到 `assets/readme/`）。
+- Agent 工作流（**写进规范**）：收到"生成一个 XX 场景"→ 先按 [scenes/DEMO_SPEC.md](../scenes/DEMO_SPEC.md) 自行细化提示词（时间/光向/色彩/环境层次/角色细节/动效）写入 `brief.md` → 建模 `scene.sculta` → `scene.sh <slug> --preset fast` 秒级清到 0 lint → draft 目视检查 → `scene.sh <slug> --preset hero --mood ... --animate` 同时产出 `hero.png` + `demo.gif` → README 画廊以 **GIF 动图**呈现（禁止只放单张静图）。
 
 ---
 
@@ -232,9 +236,12 @@ bash scripts/scene.sh scenes/<slug>/scene.sculta --preset hero --samples 256 --w
   ```
 
   - `scripts/render_gpu_blender.py` 会自动导入 GLB、按模型包围盒摆相机和三盏面光、加地面、开启降噪，并打印实际使用的 GPU 设备（实测本机 RTX 4060 Laptop：`Cycles device(s): NVIDIA GeForce RTX 4060 Laptop GPU (OPTIX)`）。默认相机方位角 145°（与内置 `iso` 视角同侧，+X/+Y）。
-  - **质感档 `--quality draft|standard|hero`**：控制反弹深度、自适应采样（hero: threshold 0.02 / min 24）、灯光柔和度、地面粗糙度与色彩管理（AgX；standard/hero 用 `AgX - Medium High Contrast`）。standard/hero 默认开启 **Bloom 辉光**（Blender 5.3 合成器 node group，让发光屏/台灯有柔光溢出）、**环境渐变背景**（冷灰蓝地平线 → 柔和顶光）；hero 进一步加大面光尺寸。`--no-bloom` 可关，`--dof --fstop 2.8` 可开景深。实测 hero（128 spp、1600×900）约 138 s，示例输出 `examples/scenes/desk_workspace_gpu.png`。
+  - **质感档 `--quality draft|standard|hero`**：控制反弹深度、自适应采样（hero: threshold 0.02 / min 24）、灯光柔和度、地面粗糙度与色彩管理（studio 用 `AgX - Medium High Contrast`；morning/golden 用 `AgX - Punchy`）。standard/hero 默认开启 **Bloom 辉光**（Blender 5.x 合成器 node group；4.2 LTS 自动回退 legacy Glare BLOOM）、**背景渐变 + 环境光分离**（相机看到天空渐变，照明用柔和环境色，阴影更立体）。`--no-bloom` 可关，`--dof --fstop 2.8` 可开景深。真 OptiX 下 hero（128 spp、1600×900）约 10–15 s。
+  - **Blender 版本/驱动**：Blender 5.x 要求 NVIDIA 驱动 ≥ 580，否则 Cycles 会静默退回 CPU（GPU 利用率 0%、耗时放大 50×）。驱动 < 580 请用 **Blender 4.2 LTS 便携版**（脚本自动优先 `../.tools/blender-4.*`）。验证真 GPU：`gpu.log` 出现 `Path tracing on: NVIDIA GeForce RTX 4060 Laptop GPU (OptiX)`。
   - Blender 查找顺序：`$BLENDER_BIN` → `PATH` 里的 `blender` → `../.tools/blender-*/blender[.exe]`（便携版解压目录）。没有 Blender 时只影响这步 GPU 渲染与 `.blend` 导出，不影响 3d-agent 的建模/内置预览。
-  - 常用参数：`--device OPTIX|CUDA|CPU`、`--quality draft|standard|hero`、`--samples N`、`--width/--height`、`--azimuth/--elevation`（相机方位/俯仰角）、`--lens`、`--zoom`（<1 拉近）、`--target x,y,z`（改看向点）、`--transparent`、`--no-ground`、`--no-bloom`、`--dof/--fstop`、`--no-denoise`、`--exposure EV`。
+  - 常用参数：`--device OPTIX|CUDA|CPU`、`--quality draft|standard|hero`、`--mood studio|morning|golden`、`--samples N`、`--width/--height`、`--azimuth/--elevation`（相机方位/俯仰角）、`--lens`、`--zoom`（<1 拉近）、`--target x,y,z`（改看向点）、`--transparent`、`--no-ground`、`--no-bloom`、`--dof/--fstop`、`--no-denoise`、`--exposure EV`、`--anim FILE --seq-dir DIR [--frames/--fps]`（循环动画模式）。
+  - **氛围预设 `--mood`**：`studio`（影棚三点面光）、`morning`（暖晨光太阳 + 蓝天渐变背景 + 冷色补光）、`golden`（低角度金色太阳 + 橙色天空渐变 + 冷色填充）；太阳光投出方向性阴影，是“自然氛围”的关键。户外场景机位建议 `--elevation 8 --lens 45`（低俯角才能看到天空与地平线；默认 26° 俯视只有地面）。
+  - **动画模式 `--anim`**：一个 Blender 进程内循环渲染 N 帧（相机按 `camera.sway_deg` 正弦摆动或 `orbit_deg` 环绕；`sway` 植被绕自身中心轻摆；`rotate` 绕显式 pivot 旋转如蝴蝶双翅；`float` 整体漂浮），全部整周期函数 → 首尾无缝循环；管线 `--animate` 会把帧合成 `out/demo.gif`。
   - 安装 Blender 后，`sculta eval ... --out scene.blend`（`BLENDER_BIN` 或 `PATH` 里的 `blender`）的 `.blend` 导出桥也会自动可用。
   - 说明：GPU 只加速最终渲染；网格布尔等建模步骤仍然是 CPU（且不是性能瓶颈，除非超大网格）。
 

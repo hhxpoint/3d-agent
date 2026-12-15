@@ -1,0 +1,138 @@
+{
+  "frames": 24,
+  "fps": 12,
+  "camera": {
+    "sway_deg": 3.5,
+    "speed": 1
+  },
+  "sway": [
+    {
+      "prefix": "leaf_",
+      "amp_deg": 2.4,
+      "axis": "y",
+      "speed": 2,
+      "step": 0.7
+    },
+    {
+      "prefix": "planter_bloom",
+      "amp_deg": 3.0,
+      "axis": "y",
+      "speed": 2,
+      "step": 0.5
+    },
+    {
+      "prefix": "bloom_",
+      "amp_deg": 2.6,
+      "axis": "y",
+      "speed": 2,
+      "step": 0.6
+    },
+    {
+      "prefix": "tuft_",
+      "amp_deg": 3.0,
+      "axis": "y",
+      "speed": 2,
+      "step": 0.5
+    },
+    {
+      "prefix": "mf_",
+      "amp_deg": 3.0,
+      "axis": "y",
+      "speed": 2,
+      "step": 0.6
+    },
+    {
+      "prefix": "grass",
+      "amp_deg": 3.2,
+      "axis": "y",
+      "speed": 2,
+      "step": 0.5
+    },
+    {
+      "prefix": "bush",
+      "amp_deg": 1.2,
+      "axis": "y",
+      "speed": 1,
+      "step": 0.0
+    },
+    {
+      "prefix": "vine_3",
+      "amp_deg": 1.5,
+      "axis": "y",
+      "speed": 1,
+      "step": 0.0
+    }
+  ],
+  "rotate": [
+    {
+      "prefix": "bfly1_wl",
+      "pivot": [
+        0.55,
+        0.42,
+        1.38
+      ],
+      "axis": "z",
+      "amp_deg": 55,
+      "speed": 6,
+      "sign": 1
+    },
+    {
+      "prefix": "bfly1_wr",
+      "pivot": [
+        0.55,
+        0.42,
+        1.38
+      ],
+      "axis": "z",
+      "amp_deg": 55,
+      "speed": 6,
+      "sign": -1
+    },
+    {
+      "prefix": "bfly2_wl",
+      "pivot": [
+        1.45,
+        0.52,
+        1.02
+      ],
+      "axis": "z",
+      "amp_deg": 55,
+      "speed": 6,
+      "sign": 1
+    },
+    {
+      "prefix": "bfly2_wr",
+      "pivot": [
+        1.45,
+        0.52,
+        1.02
+      ],
+      "axis": "z",
+      "amp_deg": 55,
+      "speed": 6,
+      "sign": -1
+    }
+  ],
+  "float": [
+    {
+      "prefix": "bfly1_",
+      "amp": [
+        0.15,
+        0.04,
+        0.08
+      ],
+      "speed": 1,
+      "phase": 0.3
+    },
+    {
+      "prefix": "bfly2_",
+      "amp": [
+        0.13,
+        0.04,
+        0.07
+      ],
+      "speed": 1,
+      "phase": 2.4
+    }
+  ]
+}

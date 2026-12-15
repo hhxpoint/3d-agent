@@ -42,6 +42,32 @@
 - 新增 [examples/scenes/desk_workspace.sculta](../examples/scenes/desk_workspace.sculta)（18 部件桌面场景：bevel/shell/arc_tube/cone/icosphere/emissive 材质）+ 预览 `examples/scenes/desk_workspace.png`；`eval --strict --scene --critique` 输出 `OK parts=18` 且 critique 0 警告（约 33ms）。
 - README 顶部链接该手册。
 
+### 真 GPU 修复 + 氛围光 2.0 + 动画成片实测
+
+- **发现并修复「GPU 假加速」**：本机（RTX 4060 Laptop 8GB，驱动 572.70）上 Blender 5.3.1 的 Cycles 日志提示 `CUDA driver version 580 or above is required` 并静默退回 CPU（GPU 利用率 0%，32 spp / 1600×900 需 163 s）。改用 **Blender 4.2.9 LTS 便携版**（兼容 572 驱动）后 `Path tracing on: NVIDIA GeForce RTX 4060 Laptop GPU (OptiX)`，同参数 **8.8 s**；hero 128 spp / 1600×900（107 部件）**11.9 s**。
+  - `scripts/scene_pipeline.py` 新增 `_pick_blender()`：根据 `nvidia-smi` 驱动主版本选择（<580 优先 `blender-4.*`，否则取最新）；`scripts/render-gpu.sh` 同步。
+  - `scripts/render_gpu_blender.py` 的 `setup_bloom` 兼容 Blender 4.2（legacy `scene.node_tree` Glare BLOOM）与 5.x（compositor node group）。
+- **氛围光 2.0**（`--mood morning|golden`）：
+  - 修正世界背景渐变：`Generated.Z` 经 Map Range 映射后再进 ColorRamp，并用 `Light Path → Is Camera Ray` 把「相机看到的天空渐变」与「环境照明色」分离（阴影更立体）。
+  - `morning`：蓝天渐变背景 + 暖晨光太阳（`AgX - Punchy`）；`golden`：橙色黄昏天空渐变 + 低角度金色太阳。`studio` 保留冷灰蓝背景。
+  - 地面色改为与草坪一致的线性色（0.10,0.34,0.07）；`--elevation 8 --lens 45` 低俯角机位才能把天空/地平线纳入画面（默认 26° 俯视只能看到地面）。
+- **成片实测（真 OptiX，Blender 4.2.9，RTX 4060 Laptop）**：
+  - `tom_sawyer_fence`（107 部件，morning）：hero 1600×900 / 128 spp **11.9 s**；24 帧 896×504 GIF **87.4 s**（含合成 3.3 MB）；整管线 **115.5 s**。`--zoom 0.58 --lens 45 --elevation 8 --exposure 0.25`。
+  - `boston_ivy_wall`（93 部件，golden）：hero **12.5 s**；GIF **82.0 s**（3.5 MB）；整管线 **110.7 s**。`--zoom 0.72 --lens 45 --elevation 8 --target 0.0,0.5,1.15 --exposure 0.20`。
+  - README 画廊、`assets/readme/{tom_sawyer_fence.gif,boston_ivy_wall.gif,demo_tom_sawyer.png,demo_boston_ivy.png,showcase_demos.png}`、`scenes/DEMO_SPEC.md`、`scenes/README.md`、两份 `brief.md`、`docs/3D-AGENT_GUIDE.md` 同步为最终机位与实测数据。
+
+### Demo 升级 v2：氛围光 + 自然细节 + 循环动图 + 展示规范
+
+- 渲染器 `scripts/render_gpu_blender.py`：
+  - 新增 `--mood studio|morning|golden` 光照/天空/Bloom 预设（太阳光 + 渐变天空 + 冷色填充 + 方向性软阴影，`morning` 晨光 / `golden` 黄金时刻）；`studio` 保留原影棚三点光。
+  - 新增动画模式 `--anim FILE --seq-dir DIR [--frames/--fps]`：`camera.{sway_deg,orbit_deg,speed}` 运镜；`sway`（植被绕自身 bbox 中心轻摆，轴可选）；`rotate`（绕显式 `pivot` 旋转，如蝴蝶双翅反向振翅）；`float`（整组部件正弦漂浮）。全部整周期 `sin/cos` → 首尾无缝循环；单进程连渲多帧。
+- 管线 `scripts/scene_pipeline.py`：新增 `--mood`、`--animate`、`--anim-file/--anim-frames/--anim-fps/--anim-width/--anim-height/--anim-samples/--anim-quality/--anim-mood`、`--gif-width`；动画帧经 Pillow 合成 `out/demo.gif`，`manifest.json`/`summary.md`/`anim.log` 记录动图信息；`scenes/<slug>/scene.sculta` 默认输出 `scenes/<slug>/out/`、默认名取 slug（`scenes/*/out/` 已 gitignore）。
+- 新增 **`scenes/DEMO_SPEC.md`（Demo 展示规范）**：必须交付 `out/demo.gif` 循环动图（≥20 帧 · 800–960px · 10–12 fps）；户外场景必须 `--mood morning|golden`；自然细节 ≥10 件、人物服化道细节、提示词自优化、README 必须用 GIF 展示（禁止单静图）；参考标杆 `hhxpoint/awesome-gpt-6.3astra`。
+- 两个 Demo 重做升级：
+  - `tom_sawyer_fence`：51 → **107 个部件**（14 块独立木板栅栏 + 2 块新刷白灰、14 叶团树冠、15 草丛、13 野花/花球、灌木、4 落叶、3 卵石、红帽带/口袋/黄铜纽扣/额前卷发/苹果绿叶、本后脑短发、蝴蝶 ×2）；`--mood morning`，新增 `anim.json`（相机轻摆 + 草花/树冠/风筝尾巴摇曳 + 蝴蝶振翅漂浮），重渲 hero + 24 帧 GIF。
+  - `boston_ivy_wall`：56 → **93 个部件**（窗台花箱 + 5 色花、15 草丛、5 花球、灌木、4 片心形落叶、蝴蝶 ×2）；`--mood golden`，新增 `anim.json`（28 片叶绕墙面法线轻颤 + 花箱/花草摇曳 + 蝴蝶 + 相机轻摆），重渲 hero + 24 帧 GIF。
+- README「Demo 画廊」改为 **GIF 动图卡片**（+ 静帧总览与 hero 链接），`assets/readme/{tom_sawyer_fence.gif,boston_ivy_wall.gif}`；`scenes/README.md`、`docs/3D-AGENT_GUIDE.md` 同步更新。
+
 ### Demo 场景（提示词 → 建模 → 校验 → GPU 终图）
 
 - 新增 `scenes/tom_sawyer_fence/`（`brief.md` + `scene.sculta`）：Mark Twain《汤姆·索亚历险记》第 2 章“周末刷栅栏”——**51 个命名部件**：汤姆（草帽 + 蓝背带裤 + 米白衬衫 + 蓝眼睛 + 光脚）坐木箱吃红苹果、本·罗杰斯（红衬衫 + 旧平底帽 + 棕靴）举长柄刷把嫩白灰刷上新木板（半刷白篱笆 + 新刷白块）、红黄拼色风筝与尾巴、6 颗彩色弹珠、蓝玻璃片、铜把手、铁皮小兵、白灰桶、大树、草坪/人行道、花球。strict 全水密、lint clean，eval ≈ 0.15 s；hero：`--zoom 0.46 --target=-0.15,1.05,1.12 --exposure=-0.30`（RTX 4060 OptiX · 128 spp · 1600×900，约 3 分钟）。

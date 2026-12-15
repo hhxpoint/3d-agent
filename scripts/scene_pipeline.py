@@ -30,6 +30,7 @@ import argparse
 import glob
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -56,6 +57,30 @@ def find_sculta() -> str | None:
     return shutil.which("sculta")
 
 
+def _nvidia_driver_major() -> int | None:
+    try:
+        out = subprocess.run(["nvidia-smi", "--query-gpu=driver_version", "--format=csv,noheader"],
+                             capture_output=True, text=True, timeout=5).stdout.strip().splitlines()
+        return int(out[0].split(".")[0]) if out else None
+    except Exception:
+        return None
+
+
+def _pick_blender(hits: list[str]) -> str:
+    def ver(p: str) -> tuple[int, int]:
+        m = re.search(r"blender-(\d+)\.(\d+)", p)
+        return (int(m.group(1)), int(m.group(2))) if m else (0, 0)
+
+    hits = sorted(hits, key=ver)
+    driver = _nvidia_driver_major()
+    # Blender 5.x needs NVIDIA driver >= 580; on older drivers Cycles silently falls back to CPU.
+    if driver is not None and driver < 580:
+        compatible = [p for p in hits if ver(p) < (5, 0)]
+        if compatible:
+            return compatible[-1]
+    return hits[-1]
+
+
 def find_blender() -> str | None:
     env = os.environ.get("BLENDER_BIN")
     if env and Path(env).is_file():
@@ -69,9 +94,9 @@ def find_blender() -> str | None:
         str(REPO / "tools" / "blender-*" / exe("blender")),
     ]
     for pat in patterns:
-        hits = sorted(glob.glob(pat))
+        hits = glob.glob(pat)
         if hits:
-            return hits[-1]
+            return _pick_blender(hits)
     return None
 
 
@@ -161,6 +186,19 @@ def main() -> int:
     ap.add_argument("--width", type=int, default=None, help="override preset GPU render width")
     ap.add_argument("--height", type=int, default=None, help="override preset GPU render height")
     ap.add_argument("--no-bloom", action="store_true", help="disable bloom/glare in GPU render")
+    ap.add_argument("--mood", default="studio", choices=["studio", "morning", "golden"],
+                    help="lighting/world preset for GPU render (studio / morning sun / golden-hour sun)")
+    ap.add_argument("--animate", action="store_true",
+                    help="also render a looping animation (frames -> out/demo.gif); uses <scene dir>/anim.json when present")
+    ap.add_argument("--anim-file", default=None, help="anim JSON path (default: <scene dir>/anim.json if it exists)")
+    ap.add_argument("--anim-frames", type=int, default=None, help="override anim frame count")
+    ap.add_argument("--anim-fps", type=int, default=None, help="override anim fps")
+    ap.add_argument("--anim-width", type=int, default=896, help="anim frame width")
+    ap.add_argument("--anim-height", type=int, default=504, help="anim frame height")
+    ap.add_argument("--anim-samples", type=int, default=24, help="anim Cycles samples per frame")
+    ap.add_argument("--anim-quality", default="standard", choices=["draft", "standard", "hero"], help="anim render quality preset")
+    ap.add_argument("--anim-mood", default=None, choices=["studio", "morning", "golden"], help="override mood for the animation pass")
+    ap.add_argument("--gif-width", type=int, default=800, help="max GIF width in px")
     ap.add_argument("--azimuth", type=float, default=145.0, help="GPU camera azimuth (deg)")
     ap.add_argument("--elevation", type=float, default=26.0, help="GPU camera elevation (deg)")
     ap.add_argument("--lens", type=float, default=50.0, help="GPU camera focal length (mm)")
@@ -246,6 +284,7 @@ def main() -> int:
         "status": "failed" if rc != 0 else "ok",
         "exit_code": rc,
         "preset": args.preset,
+        "mood": args.mood,
         "eval_wall_ms": eval_wall,
         "eval_ms_reported": obs.get("elapsed_ms") if obs else None,
         "parts_count": None,
@@ -318,7 +357,7 @@ def main() -> int:
         device = "OPTIX" if args.gpu == "auto" else args.gpu.upper()
         gpu_cmd = [blender, "--background", "--python", str(REPO / "scripts" / "render_gpu_blender.py"), "--",
                    "--input", str(glb_path), "--output", str(hero_path), "--device", device,
-                   "--quality", render_quality,
+                   "--quality", render_quality, "--mood", args.mood,
                    "--samples", str(args.samples), "--width", str(args.width), "--height", str(args.height),
                    "--azimuth", str(args.azimuth), "--elevation", str(args.elevation), "--lens", str(args.lens)]
         if args.zoom != 1.0:
@@ -357,6 +396,79 @@ def main() -> int:
                 (out_dir / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
                 return 1
 
+    # --- optional looping animation (frames -> GIF) --------------------------------------
+    if args.animate:
+        anim_info = {"frames": 0, "fps": 0, "gif": None, "frames_dir": None, "error": None}
+        manifest["anim"] = anim_info
+        if not (blender and glb_path and glb_path.exists()):
+            anim_info["error"] = "Blender / GLB not available for animation"
+            print("[pipeline] animate: Blender or GLB missing; skipping animation", file=sys.stderr)
+        else:
+            anim_path = Path(args.anim_file).resolve() if args.anim_file else (scene.parent / "anim.json")
+            if not anim_path.is_file():
+                anim_path = out_dir / "anim_default.json"
+                anim_path.write_text(json.dumps({"frames": 24, "fps": 12, "camera": {"sway_deg": 5.0, "speed": 1}}, indent=2), encoding="utf-8")
+            try:
+                anim_spec = json.loads(anim_path.read_text(encoding="utf-8"))
+            except Exception as exc:
+                anim_spec = {}
+                anim_info["error"] = f"bad anim json: {exc}"
+            frames = int(args.anim_frames or anim_spec.get("frames", 24))
+            fps = int(args.anim_fps or anim_spec.get("fps", 12))
+            seq_dir = out_dir / "anim_frames"
+            if seq_dir.exists():
+                for old_frame in seq_dir.glob("frame_*.png"):
+                    old_frame.unlink()
+            seq_dir.mkdir(parents=True, exist_ok=True)
+            anim_device = "OPTIX" if args.gpu == "auto" else args.gpu.upper()
+            anim_cmd = [blender, "--background", "--python", str(REPO / "scripts" / "render_gpu_blender.py"), "--",
+                        "--input", str(glb_path), "--output", str(out_dir / "anim_last.png"),
+                        "--device", anim_device, "--quality", args.anim_quality,
+                        "--mood", args.anim_mood or args.mood,
+                        "--anim", str(anim_path), "--seq-dir", str(seq_dir),
+                        "--frames", str(frames), "--fps", str(fps),
+                        "--samples", str(args.anim_samples), "--width", str(args.anim_width), "--height", str(args.anim_height),
+                        "--azimuth", str(args.azimuth), "--elevation", str(args.elevation), "--lens", str(args.lens)]
+            if args.zoom != 1.0:
+                anim_cmd += ["--zoom", str(args.zoom)]
+            if args.target:
+                anim_cmd += ["--target", args.target]
+            if args.exposure:
+                anim_cmd += ["--exposure", str(args.exposure)]
+            if args.no_ground:
+                anim_cmd.append("--no-ground")
+            if args.transparent:
+                anim_cmd.append("--transparent")
+            if args.no_bloom:
+                anim_cmd.append("--no-bloom")
+            manifest["commands"]["anim"] = anim_cmd
+            arc, aout, aerr, anim_wall = run(anim_cmd, timeout=args.gpu_timeout)
+            (out_dir / "anim.log").write_text(aout + ("\n\n--- stderr ---\n" + aerr if aerr.strip() else ""), encoding="utf-8")
+            frame_files = sorted(seq_dir.glob("frame_*.png"))
+            print(f"[pipeline] anim: {len(frame_files)}/{frames} frames in {ms(anim_wall)}" + (f" (exit {arc})" if arc else ""))
+            if arc == 0 and frame_files:
+                gif_path = out_dir / "demo.gif"
+                try:
+                    from PIL import Image  # type: ignore
+                    imgs = [Image.open(p).convert("RGB") for p in frame_files]
+                    if args.gif_width and imgs[0].width > args.gif_width:
+                        ratio = args.gif_width / imgs[0].width
+                        imgs = [im.resize((args.gif_width, max(1, round(im.height * ratio))), Image.LANCZOS) for im in imgs]
+                    imgs[0].save(gif_path, save_all=True, append_images=imgs[1:], duration=max(20, round(1000 / fps)), loop=0, optimize=True)
+                    anim_info.update({"frames": len(frame_files), "fps": fps, "gif": str(gif_path), "frames_dir": str(seq_dir),
+                                      "wall_ms": anim_wall, "samples": args.anim_samples, "width": args.anim_width, "height": args.anim_height,
+                                      "mood": args.anim_mood or args.mood, "log": str(out_dir / "anim.log")})
+                    manifest["outputs"]["gif"] = str(gif_path)
+                    size_kb = gif_path.stat().st_size / 1024
+                    print(f"[pipeline] GIF: {gif_path} ({len(frame_files)} frames @ {fps} fps, {size_kb:.0f} KB, {ms(anim_wall)})")
+                except Exception as exc:
+                    anim_info["error"] = f"GIF assembly failed: {exc}"
+                    print(f"[pipeline] GIF assembly failed: {exc}", file=sys.stderr)
+            else:
+                anim_info["error"] = (aerr or aout or f"exit {arc}")[-1200:]
+                anim_info["wall_ms"] = anim_wall
+                print(f"[pipeline] anim render failed (exit {arc}); see {out_dir / 'anim.log'}", file=sys.stderr)
+
     # --- hero fallback + totals + reports -------------------------------------------------
     if "hero" not in manifest["outputs"]:
         fallback = preview_path if (not args.no_preview and preview_path.exists()) else glb_path
@@ -388,7 +500,7 @@ def main() -> int:
     if findings:
         lines += ["", "## Lint findings"] + [f"- `{f.get('code')}` ({f.get('part', '-')}): {f.get('message')}" for f in findings]
     lines += ["", "## Outputs"]
-    labels = [("hero", "Hero image"), ("preview", "CPU preview"), ("blueprint", "SVG blueprint"),
+    labels = [("hero", "Hero image"), ("gif", "Animated GIF (loop)"), ("preview", "CPU preview"), ("blueprint", "SVG blueprint"),
               ("glb", "GLB (glTF 2.0)"), ("step", "STEP (B-Rep)"), ("3mf", "3MF"), ("stl", "STL"), ("obj", "OBJ"), ("blend", "Blend")]
     for key, label in labels:
         if key in manifest["outputs"]:

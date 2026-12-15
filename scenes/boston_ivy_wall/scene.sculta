@@ -31,6 +31,12 @@ pane_tl = box(0.375, 0.02, 0.375, at=(1.8375, 0.137, 1.8125)) | mat("window_glas
 pane_tr = box(0.375, 0.02, 0.375, at=(2.2625, 0.137, 1.8125)) | mat("window_glass", color=(0.42, 0.62, 0.80), roughness=0.08, metallic=0.1)
 pane_bl = box(0.375, 0.02, 0.375, at=(1.8375, 0.137, 1.3875)) | mat("window_glass", color=(0.42, 0.62, 0.80), roughness=0.08, metallic=0.1)
 pane_br = box(0.375, 0.02, 0.375, at=(2.2625, 0.137, 1.3875)) | mat("window_glass", color=(0.42, 0.62, 0.80), roughness=0.08, metallic=0.1)
+planter_box = box(0.86, 0.12, 0.16, at=(2.05, 0.18, 0.84)) | mat("planter_wood", color=(0.46, 0.30, 0.18), roughness=0.75)
+planter_bloom_1 = sphere(0.065, segs=22, rings=15, at=(1.7, 0.1900, 0.9850)) | mat("bloom_pink", color=(0.95, 0.45, 0.58), roughness=0.70)
+planter_bloom_2 = sphere(0.06, segs=22, rings=15, at=(1.88, 0.1850, 0.9800)) | mat("bloom_white", color=(0.98, 0.96, 0.92), roughness=0.70)
+planter_bloom_3 = sphere(0.07, segs=22, rings=15, at=(2.05, 0.1950, 0.9900)) | mat("bloom_yellow", color=(0.98, 0.8, 0.22), roughness=0.70)
+planter_bloom_4 = sphere(0.06, segs=22, rings=15, at=(2.22, 0.1850, 0.9800)) | mat("bloom_violet", color=(0.85, 0.62, 0.92), roughness=0.70)
+planter_bloom_5 = sphere(0.065, segs=22, rings=15, at=(2.4, 0.1900, 0.9850)) | mat("bloom_red", color=(0.9, 0.3, 0.28), roughness=0.70)
 
 # ---------- warm wooden door at the right end ----------
 door = box(0.62, 0.05, 1.75, at=(2.93, 0.145, 1.215)) | mat("door_wood", color=(0.46, 0.30, 0.18), roughness=0.75)
@@ -115,3 +121,43 @@ bloom_yellow = sphere(0.105, segs=24, rings=16, at=(2.72, 0.92, 0.256)) | mat("b
 tuft_pink = sphere(0.08, segs=20, rings=14, at=(-1.20, 1.90, 0.08)) | mat("bloom_pink", color=(0.95, 0.45, 0.58), roughness=0.70)
 tuft_white = sphere(0.07, segs=20, rings=14, at=(-1.45, 1.55, 0.07)) | mat("bloom_white", color=(0.98, 0.96, 0.92), roughness=0.70)
 tuft_yellow = sphere(0.075, segs=20, rings=14, at=(0.75, 2.15, 0.075)) | mat("bloom_yellow", color=(0.98, 0.80, 0.22), roughness=0.70)
+
+
+# ======================= natural details: grass tufts, flowers, bush, fallen leaves, butterflies =======================
+grass_01 = cone(0.075, 0.016, 0.18, segs=8, z0=0.0, at=(-3.05, 0.24, 0)) | mat("grass_ivy_a", color=(0.3, 0.56, 0.22), roughness=0.85)
+grass_02 = cone(0.075, 0.016, 0.14, segs=8, z0=0.0, at=(-2.55, 0.22, 0)) | mat("grass_ivy_b", color=(0.4, 0.64, 0.26), roughness=0.85)
+grass_03 = cone(0.075, 0.016, 0.14, segs=8, z0=0.0, at=(-2.05, 0.25, 0)) | mat("grass_ivy_a", color=(0.3, 0.56, 0.22), roughness=0.85)
+grass_04 = cone(0.075, 0.016, 0.18, segs=8, z0=0.0, at=(-1.55, 0.22, 0)) | mat("grass_ivy_b", color=(0.4, 0.64, 0.26), roughness=0.85)
+grass_05 = cone(0.075, 0.016, 0.14, segs=8, z0=0.0, at=(-0.95, 0.24, 0)) | mat("grass_ivy_a", color=(0.3, 0.56, 0.22), roughness=0.85)
+grass_06 = cone(0.075, 0.016, 0.14, segs=8, z0=0.0, at=(-0.45, 0.22, 0)) | mat("grass_ivy_b", color=(0.4, 0.64, 0.26), roughness=0.85)
+grass_07 = cone(0.075, 0.016, 0.18, segs=8, z0=0.0, at=(0.1, 0.24, 0)) | mat("grass_ivy_a", color=(0.3, 0.56, 0.22), roughness=0.85)
+grass_08 = cone(0.075, 0.016, 0.14, segs=8, z0=0.0, at=(0.62, 0.22, 0)) | mat("grass_ivy_b", color=(0.4, 0.64, 0.26), roughness=0.85)
+grass_09 = cone(0.075, 0.016, 0.14, segs=8, z0=0.0, at=(1.12, 0.24, 0)) | mat("grass_ivy_a", color=(0.3, 0.56, 0.22), roughness=0.85)
+grass_10 = cone(0.075, 0.016, 0.18, segs=8, z0=0.0, at=(1.58, 0.22, 0)) | mat("grass_ivy_b", color=(0.4, 0.64, 0.26), roughness=0.85)
+grass_11 = cone(0.075, 0.016, 0.18, segs=8, z0=0.0, at=(2.40, 0.24, 0)) | mat("grass_ivy_a", color=(0.3, 0.56, 0.22), roughness=0.85)
+grass_12 = cone(0.075, 0.016, 0.14, segs=8, z0=0.0, at=(-3.25, 0.55, 0)) | mat("grass_ivy_b", color=(0.4, 0.64, 0.26), roughness=0.85)
+grass_13 = cone(0.075, 0.016, 0.18, segs=8, z0=0.0, at=(-1.3, 0.52, 0)) | mat("grass_ivy_a", color=(0.3, 0.56, 0.22), roughness=0.85)
+grass_14 = cone(0.075, 0.016, 0.14, segs=8, z0=0.0, at=(0.95, 0.5, 0)) | mat("grass_ivy_b", color=(0.4, 0.64, 0.26), roughness=0.85)
+grass_15 = cone(0.075, 0.016, 0.14, segs=8, z0=0.0, at=(1.85, 0.62, 0)) | mat("grass_ivy_a", color=(0.3, 0.56, 0.22), roughness=0.85)
+mf_01 = sphere(0.07, segs=20, rings=14, at=(-2.3, 1.62, 0.07)) | mat("bloom_white", color=(0.98, 0.96, 0.92), roughness=0.70)
+mf_02 = sphere(0.065, segs=20, rings=14, at=(-1.72, 2.18, 0.065)) | mat("bloom_yellow", color=(0.98, 0.8, 0.22), roughness=0.70)
+mf_03 = sphere(0.06, segs=20, rings=14, at=(0.62, 2.26, 0.06)) | mat("bloom_violet", color=(0.85, 0.62, 0.92), roughness=0.70)
+mf_04 = sphere(0.068, segs=20, rings=14, at=(1.82, 2.02, 0.068)) | mat("bloom_pink", color=(0.95, 0.45, 0.58), roughness=0.70)
+mf_05 = sphere(0.058, segs=20, rings=14, at=(-2.62, 2.28, 0.058)) | mat("bloom_red", color=(0.9, 0.3, 0.28), roughness=0.70)
+bush_a = union([
+  icosphere(0.32, subdiv=1) | move(-3.35, 1.25, 0.332),
+  icosphere(0.24, subdiv=1) | move(-3.10, 1.18, 0.252),
+  icosphere(0.22, subdiv=1) | move(-3.55, 1.42, 0.232)
+]) | mat("bush_green", color=(0.18, 0.42, 0.20), roughness=0.82)
+fallen_1 = extrude2d([(0, -0.17), (-0.045, -0.1), (-0.095, -0.065), (-0.13, 0.005), (-0.135, 0.075), (-0.1, 0.125), (-0.04, 0.13), (0, 0.09), (0.04, 0.13), (0.1, 0.125), (0.135, 0.075), (0.13, 0.005), (0.095, -0.065), (0.045, -0.1)], 0, 0.012) | scale(0.95, 0.95, 1) | rot(0, 0, 25) | move(-1.75, 0.52, 0.006) | mat("fallen_orange", color=(0.86, 0.52, 0.18), roughness=0.75)
+fallen_2 = extrude2d([(0, -0.17), (-0.045, -0.1), (-0.095, -0.065), (-0.13, 0.005), (-0.135, 0.075), (-0.1, 0.125), (-0.04, 0.13), (0, 0.09), (0.04, 0.13), (0.1, 0.125), (0.135, 0.075), (0.13, 0.005), (0.095, -0.065), (0.045, -0.1)], 0, 0.012) | scale(0.85, 0.85, 1) | rot(0, 0, -35) | move(-2.95, 0.62, 0.006) | mat("fallen_brown", color=(0.62, 0.46, 0.2), roughness=0.75)
+fallen_3 = extrude2d([(0, -0.17), (-0.045, -0.1), (-0.095, -0.065), (-0.13, 0.005), (-0.135, 0.075), (-0.1, 0.125), (-0.04, 0.13), (0, 0.09), (0.04, 0.13), (0.1, 0.125), (0.135, 0.075), (0.13, 0.005), (0.095, -0.065), (0.045, -0.1)], 0, 0.012) | scale(0.9, 0.9, 1) | rot(0, 0, 65) | move(1.45, 0.58, 0.006) | mat("fallen_green", color=(0.5, 0.66, 0.26), roughness=0.75)
+fallen_4 = extrude2d([(0, -0.17), (-0.045, -0.1), (-0.095, -0.065), (-0.13, 0.005), (-0.135, 0.075), (-0.1, 0.125), (-0.04, 0.13), (0, 0.09), (0.04, 0.13), (0.1, 0.125), (0.135, 0.075), (0.13, 0.005), (0.095, -0.065), (0.045, -0.1)], 0, 0.012) | scale(0.8, 0.8, 1) | rot(0, 0, -15) | move(0.22, 0.4, 0.006) | mat("fallen_red", color=(0.9, 0.44, 0.26), roughness=0.75)
+
+# butterflies (wings are separate parts; animated by anim.json in the GPU pass)
+bfly1_body = icosphere(0.010, subdiv=0) | scale(0.8, 0.8, 2.2) | move(0.55, 0.42, 1.38) | mat("bfly_body", color=(0.20, 0.14, 0.10), roughness=0.60)
+bfly1_wl = icosphere(0.030, subdiv=1) | scale(1.3, 0.18, 0.85) | move(0.5005, 0.42, 1.38) | mat("bfly_orange", color=(0.98, 0.72, 0.25), roughness=0.55)
+bfly1_wr = icosphere(0.030, subdiv=1) | scale(1.3, 0.18, 0.85) | move(0.5995, 0.42, 1.38) | mat("bfly_orange", color=(0.98, 0.72, 0.25), roughness=0.55)
+bfly2_body = icosphere(0.010, subdiv=0) | scale(0.8, 0.8, 2.2) | move(1.45, 0.52, 1.02) | mat("bfly_body", color=(0.20, 0.14, 0.10), roughness=0.60)
+bfly2_wl = icosphere(0.030, subdiv=1) | scale(1.3, 0.18, 0.85) | move(1.4005, 0.52, 1.02) | mat("bfly_white", color=(0.98, 0.96, 0.92), roughness=0.55)
+bfly2_wr = icosphere(0.030, subdiv=1) | scale(1.3, 0.18, 0.85) | move(1.4995, 0.52, 1.02) | mat("bfly_white", color=(0.98, 0.96, 0.92), roughness=0.55)
