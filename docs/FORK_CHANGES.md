@@ -23,6 +23,7 @@
 | **#762**（单 tuple `at=` 被忽略） | 跟帖确认在 `main` 已不重现；新增位置敏感的回归测试 `crates/sculta-lang/tests/bool_at_single_tuple.rs`：边缘缺口、6 个径向孔 + 中心孔（genus 7）、`add` 位移与 bbox（而原报告仅看体积/genus 无法区分） | `86c28e4` |
 | **#758**（WASM 显式 rings 回归） | `tests/npm_smoke.mjs` 增加 `sphere(1, segs=6, rings=4)`（20 v / 24 f）与 `torus(2, 0.5, segs=6, rings=4)`（24 v / 24 f）的 watertight/流形断言 | `d22739d` |
 | **#274**（npm provenance） | `.github/workflows/npm-publish.yml`：`npm publish "$TARBALL" --provenance --access public`（`id-token: write` 已具备） | `79f6050` |
+| **#355** item 3 | 所有 workflow 的第三方 actions 钉到 commit SHA（`actions/checkout`、`setup-node`、`Swatinem/rust-cache`、`astral-sh/setup-uv`、`upload-artifact`、`download-artifact`、`dtolnay/rust-toolchain`、`softprops/action-gh-release`），保留 `# vN` 注释；SHA 通过 GitHub API 解析 tag 得到 | `62d8b9b` |
 
 ### 验证记录（2026-12-15，Windows x64，rustc 1.100.1 / cargo 1.100.1）
 
@@ -32,10 +33,12 @@
 - `./target/release/sculta-mcp.exe --root <dir>`：正常返回 initialize + 4 个工具；`--root` 指向不存在目录时报 `ERR: --root '...' is not a folder` 并退出（与文档一致）。
 - `tests/npm_smoke.mjs`（Node 20，Windows，使用仓库内已提交的 `wasm/sculta.wasm`）：新增的 rings 断言（sphere 20 v/24 f、torus 24 v/24 f、watertight）通过；测试随后在末尾"符号链接逃逸"用例处因 Windows 非管理员 `EPERM` 中断（环境限制，非本次改动；Linux CI 的 `npm test` 覆盖）。
 - `scripts/sync-upstream.sh --check`：通过（报告 `up to date: upstream/main is bdf85539...`）。
+- GitHub Actions CI（`hhxpoint/3d-agent`，run 49466090686，commit `62d8b9b`）：**success** —— Clippy、Rust workspace test suite、WASM & npm smoke（含新增 rings 断言）、Local path guard、OpenCASCADE STEP 验证全部通过；pinned actions 全部正常执行。
+- `Upstream Watch` 手动 `workflow_dispatch` 测试（run 49465915192）：**success**，日志确认 `Up to date.`。
 
 ### 已知未做（保留给后续迭代，避免大改）
 
 - 上游 **#191**：README `~1.7–1.8 MB`、`<800 tokens` 等预算与实际产物漂移，文档存在多个 token 数字；需要先决定新预算并在 CI 跑 `tests/e2e` 预算测试。
 - 上游 **#357**：`Scene` 体积增长后可能触发 `clippy::large_enum_variant`（当前 main + rustc 1.100.1 未触发）；如触发可把 `LoadedCadInput::Scene` / `LoadedGeometry::Scene` 装箱（公开 API 变更）。
-- 上游 **#355** item 3：把 release workflow 的第三方 actions 全部钉到 commit SHA（`server-release.yml` 等）。
 - 上游 **#362**：重新许可讨论；本仓库在结论前保持 GPL-3.0-or-later。
+- 上游其它开放 issue（如 #146 bevel `segs>1` 静默降级、#196 大网格 MCP 限制、#682 STEP import 异常分配）尚未逐项处理；后续按“先复现 → 加测试 → 小补丁”的方式推进。
