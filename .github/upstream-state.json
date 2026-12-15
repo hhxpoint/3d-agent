@@ -1,0 +1,9 @@
+{
+  "upstream_repo": "wrong-nebula/sculta",
+  "upstream_url": "https://github.com/wrong-nebula/sculta",
+  "license": "GPL-3.0-or-later",
+  "last_synced_sha": "bdf85539a2b458ba50e2acd92ec8a15d3bbc048b",
+  "last_synced_at": "2026-12-15",
+  "last_synced_tag": "v0.4.7",
+  "note": "Tracks the upstream commit merged into hhxpoint/3d-agent main. scripts/sync-upstream.sh updates this file; the upstream-watch workflow compares it with upstream main."
+}

@@ -1,0 +1,70 @@
+name: Upstream Watch
+
+# Weekly + manual check: does wrong-nebula/sculta have new commits on main?
+# Uses only the runner's preinstalled `gh` and `jq` (no third-party actions).
+on:
+  schedule:
+    - cron: "17 2 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check-upstream:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      UPSTREAM_REPO: wrong-nebula/sculta
+      FORK_REPO: ${{ github.repository }}
+    steps:
+      - name: Compare upstream main with last synced commit
+        run: |
+          set -euo pipefail
+          LAST=$(gh api "repos/${FORK_REPO}/contents/.github/upstream-state.json" \
+            -H "Accept: application/vnd.github.raw" | jq -r '.last_synced_sha')
+          NEW=$(gh api "repos/${UPSTREAM_REPO}/commits/main" --jq '.sha')
+          echo "last_synced=${LAST}"
+          echo "upstream_main=${NEW}"
+          if [ "$LAST" = "$NEW" ]; then
+            echo "Up to date."
+            exit 0
+          fi
+
+          LAST_SHORT="${LAST:0:7}"
+          NEW_SHORT="${NEW:0:7}"
+          COMPARE_URL="https://github.com/${UPSTREAM_REPO}/compare/${LAST}...${NEW}"
+          COUNT=$(gh api "repos/${UPSTREAM_REPO}/compare/${LAST}...${NEW}" --jq '.total_commits')
+          COMMITS=$(gh api "repos/${UPSTREAM_REPO}/compare/${LAST}...${NEW}" \
+            --jq '.commits[-15:] | .[] | "- `\(.sha[0:7])` \(.commit.message | split("\n")[0])"' || true)
+
+          TITLE="[upstream-sync] Sculta upstream advanced to ${NEW_SHORT} (${COUNT} commits)"
+          BODY=$(cat <<EOF
+          Upstream \`${UPSTREAM_REPO}\` has new commits since the last sync.
+
+          - Last synced: \`${LAST}\`
+          - Upstream \`main\`: \`${NEW}\` (${COUNT} new commits)
+          - Compare: ${COMPARE_URL}
+
+          ### Recent upstream commits
+          ${COMMITS}
+
+          ### Sync checklist
+          - [ ] Review the compare link (license / policy, renames, breaking changes)
+          - [ ] Run \`GIT_PROXY=... bash scripts/sync-upstream.sh --merge --push\` (see UPSTREAM.md)
+          - [ ] Run clippy + workspace tests (see UPSTREAM.md)
+          - [ ] Update \`docs/FORK_CHANGES.md\` if a fork patch became redundant
+          EOF
+          )
+
+          EXISTING=$(gh issue list --repo "$FORK_REPO" --state open --label upstream-sync \
+            --search "in:title upstream-sync" --json number --jq '.[0].number // empty' || true)
+          if [ -n "$EXISTING" ]; then
+            gh issue comment "$EXISTING" --repo "$FORK_REPO" --body "$BODY"
+          else
+            gh label create upstream-sync --repo "$FORK_REPO" --color 0E8A16 \
+              --description "Upstream Sculta sync tracking" >/dev/null 2>&1 || true
+            gh issue create --repo "$FORK_REPO" --title "$TITLE" --body "$BODY" --label upstream-sync \
+              || gh issue create --repo "$FORK_REPO" --title "$TITLE" --body "$BODY"
+          fi

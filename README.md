@@ -1,5 +1,13 @@
 # Sculta
 
+> **本仓库：`hhxpoint/3d-agent`（Sculta 下游副本 / downstream fork）**
+>
+> 本仓库完整基于 [wrong-nebula/sculta](https://github.com/wrong-nebula/sculta)（上游提交 `bdf8553`，GPL-3.0-or-later），保留上游全部 Git 历史、许可证与署名。仓库名改为 `3d-agent`；为便于同步上游，内部 Rust crate、可执行文件（`sculta` / `sculta-mcp`）与 npm 包名（`sculta-3d`）保持不变，可用 `scripts/3d-agent.sh` / `scripts/3d-agent.cmd` 作为 `3d-agent` 的命令入口。
+>
+> - 来源与修改声明：[ATTRIBUTION.md](ATTRIBUTION.md)
+> - 上游跟踪与同步流程：[UPSTREAM.md](UPSTREAM.md)（`scripts/sync-upstream.sh` + 每周自动巡检 workflow）
+> - 本仓库改动记录：[docs/FORK_CHANGES.md](docs/FORK_CHANGES.md)
+
 **A ~1.7 MB native / ~0.8 MB WASM pure-Rust headless 3D polyhedral modeling engine built for AI agents — CLI, WASM, and MCP server.**
 
 <p align="center">
@@ -95,11 +103,13 @@ Add Sculta's MCP server (4 tools: `eval`, `inspect`, `tx`, `export` — **900 `o
   "mcpServers": {
     "sculta": {
       "command": "npx",
-      "args": ["-y", "-p", "sculta-3d", "sculta-mcp"]
+      "args": ["-y", "-p", "sculta-3d", "sculta-mcp", "--root", "<project dir>"]
     }
   }
 }
 ```
+
+> **File access (`--root`)**: pass `--root <project dir>` (repeatable; or set `SCULTA_MCP_ROOT=DIR1:DIR2`, `;` on Windows) so `load()`/`import()` and `eval(out=[...])`/`export` are confined to that folder. The folder must already exist. Without `--root` the server can read and write any path the user can — see upstream issue #355.
 
 Or invoke directly from any shell-capable agent:
 ```bash
