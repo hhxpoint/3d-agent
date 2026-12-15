@@ -1,6 +1,6 @@
 # Fork Changes / 本仓库相对上游的改动
 
-上游基线：`wrong-nebula/sculta` @ `bdf85539a2b458ba50e2acd92ec8a15d3bbc048b`（2026-12-15，tag `v0.4.7` 之后、`0.4.8-dev`）。
+上游基线：`wrong-nebula/sculta` @ `bdf85539a2b458ba50e2acd92ec8a15d3bbc048b`（2026-12-15，`0.4.8-dev`，紧接 tag `v0.4.7`）。
 所有改动同样以 **GPL-3.0-or-later** 发布。每条改动尽量对应一个上游 issue 或可复现问题。
 
 ## 2026-12-15
@@ -12,7 +12,30 @@
 - 在 [README.md](../README.md) 顶部增加下游仓库说明，保留上游原有内容。
 - 新增 [UPSTREAM.md](../UPSTREAM.md)、[.github/upstream-state.json](../.github/upstream-state.json)、[scripts/sync-upstream.sh](../scripts/sync-upstream.sh)、[.github/workflows/upstream-watch.yml](../.github/workflows/upstream-watch.yml)：手动同步脚本 + 每周自动巡检上游并开 issue。
 - 新增 `scripts/3d-agent.sh` / `scripts/3d-agent.cmd` 包装脚本（内部二进制名仍为 `sculta`，降低上游合并冲突）。
+- 说明：从上游继承的 `npm-publish.yml` / `release-*.yml` 发布流在本仓库默认不会主动发布（需要 npm 所有权与相应 secrets）；若在本仓库创建 GitHub Release，请先确认是否真的要触发它们。
 
-### 社区反馈驱动的修复
+### 社区反馈驱动的修复与测试
 
-（见下方各条；未改动的上游行为保持原样。）
+| 上游 issue | 本仓库改动 | 提交 |
+|---|---|---|
+| **#355**（安全加固）item 1 | `Cargo.lock`：`serde_json` 1.0.154 → **1.0.157**，修复 RUSTSEC-2026-0649 / 0650（解析不可信 `Value` 栈溢出）/ 0659；`sculta-mcp`、`sculta-server` 都会解析请求体 | `6d45480` |
+| **#355** item 2 | 在 README / AGENTS.md / SKILL.md / docs/agent-setup.md 的推荐 MCP 配置里加入 `--root <project dir>`，并说明 `SCULTA_MCP_ROOT`、可重复性与“不带 `--root` 时可读写任意路径” | `f53edb1` |
+| **#762**（单 tuple `at=` 被忽略） | 跟帖确认在 `main` 已不重现；新增位置敏感的回归测试 `crates/sculta-lang/tests/bool_at_single_tuple.rs`：边缘缺口、6 个径向孔 + 中心孔（genus 7）、`add` 位移与 bbox（而原报告仅看体积/genus 无法区分） | `86c28e4` |
+| **#758**（WASM 显式 rings 回归） | `tests/npm_smoke.mjs` 增加 `sphere(1, segs=6, rings=4)`（20 v / 24 f）与 `torus(2, 0.5, segs=6, rings=4)`（24 v / 24 f）的 watertight/流形断言 | `d22739d` |
+| **#274**（npm provenance） | `.github/workflows/npm-publish.yml`：`npm publish "$TARBALL" --provenance --access public`（`id-token: write` 已具备） | `79f6050` |
+
+### 验证记录（2026-12-15，Windows x64，rustc 1.100.1 / cargo 1.100.1）
+
+- `cargo clippy --locked --workspace --all-targets --all-features -- -D warnings`：通过（含新增测试文件与 serde_json 1.0.157）。
+- `cargo test --locked --release -p sculta-lang --test bool_at_single_tuple`：3 passed（`cut` 单 tuple 与 list 形式等价、六径向孔 genus=7、`add` 位移 bbox 正确）。
+- `cargo build --locked --release`：通过；Windows 实测 `sculta.exe` 4,644,864 B、`sculta-mcp.exe` 4,682,752 B。说明 README 的 `~1.7–1.8 MB` 是早期基线（与上游 #191 一致，本仓库暂不改口径，已在"已知未做"记录）。
+- `./target/release/sculta-mcp.exe --root <dir>`：正常返回 initialize + 4 个工具；`--root` 指向不存在目录时报 `ERR: --root '...' is not a folder` 并退出（与文档一致）。
+- `tests/npm_smoke.mjs`（Node 20，Windows，使用仓库内已提交的 `wasm/sculta.wasm`）：新增的 rings 断言（sphere 20 v/24 f、torus 24 v/24 f、watertight）通过；测试随后在末尾"符号链接逃逸"用例处因 Windows 非管理员 `EPERM` 中断（环境限制，非本次改动；Linux CI 的 `npm test` 覆盖）。
+- `scripts/sync-upstream.sh --check`：通过（报告 `up to date: upstream/main is bdf85539...`）。
+
+### 已知未做（保留给后续迭代，避免大改）
+
+- 上游 **#191**：README `~1.7–1.8 MB`、`<800 tokens` 等预算与实际产物漂移，文档存在多个 token 数字；需要先决定新预算并在 CI 跑 `tests/e2e` 预算测试。
+- 上游 **#357**：`Scene` 体积增长后可能触发 `clippy::large_enum_variant`（当前 main + rustc 1.100.1 未触发）；如触发可把 `LoadedCadInput::Scene` / `LoadedGeometry::Scene` 装箱（公开 API 变更）。
+- 上游 **#355** item 3：把 release workflow 的第三方 actions 全部钉到 commit SHA（`server-release.yml` 等）。
+- 上游 **#362**：重新许可讨论；本仓库在结论前保持 GPL-3.0-or-later。
