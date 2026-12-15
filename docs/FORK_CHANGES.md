@@ -42,6 +42,13 @@
 - 新增 [examples/scenes/desk_workspace.sculta](../examples/scenes/desk_workspace.sculta)（18 部件桌面场景：bevel/shell/arc_tube/cone/icosphere/emissive 材质）+ 预览 `examples/scenes/desk_workspace.png`；`eval --strict --scene --critique` 输出 `OK parts=18` 且 critique 0 警告（约 33ms）。
 - README 顶部链接该手册。
 
+### GPU 渲染通道与性能实测
+
+- 新增 `scripts/render_gpu_blender.py` + `scripts/render-gpu.sh`：把 3d-agent 导出的 `.glb` 交给本机 Blender Cycles（**OPTIX → CUDA → CPU 回退**）做最终渲染；自动按包围盒摆相机、三点面光、地面、降噪；打印实际使用的 GPU 设备；支持 `--samples/--width/--height/--azimuth/--elevation/--lens/--transparent/--no-ground/--exposure`。
+- 实测（RTX 4060 Laptop 8GB，驱动 572.70，Blender 5.3.1 便携版）：`desk_workspace.glb` 960×600、64 spp ≈ 30s，日志 `Cycles device(s): NVIDIA GeForce RTX 4060 Laptop GPU (OPTIX)`；示例输出 `examples/scenes/desk_workspace_gpu.png`。
+- 性能实测（Windows x64，本机）：18 部件桌面场景 `eval --strict --scene`（GLB+PNG+SVG）整进程约 **196 ms / 峰值 RSS 10.7 MB**；单独 `render` 约 215 ms 冷启动 / 9.1 MB；简单法兰 `eval` 约 92 ms / 6.0 MB。`sculta.exe` 导入表只有 `KERNEL32 / ntdll / VCRUNTIME140 / api-ms-win-crt-* / bcryptprimitives`，**无 CUDA/Vulkan/OpenGL 依赖** → 建模与内置预览均为纯 CPU（布尔仅 ≥8000 三角形时多开 1 个线程）。
+- 说明：Blender 是可选的外部渲染后端，不随仓库分发；GPU 只加速最终渲染，不加速网格布尔建模。
+
 ### 已知未做（保留给后续迭代，避免大改）
 
 - 上游 **#191**：README `~1.7–1.8 MB`、`<800 tokens` 等预算与实际产物漂移，文档存在多个 token 数字；需要先决定新预算并在 CI 跑 `tests/e2e` 预算测试。

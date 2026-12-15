@@ -183,7 +183,29 @@ printf '%s\n%s\n' \
 
 ---
 
-## 7. 上游跟踪与维护
+## 7. GPU 加速渲染通道（RTX 4060 等）
+
+- **内置预览是纯 CPU**：`sculta` / `sculta-mcp` 的二进制只依赖 `KERNEL32 / ntdll / VCRUNTIME` 等系统 DLL，没有任何 CUDA/Vulkan/OpenGL 依赖；零 GPU 工作室渲染器（SSAO-lite + PNG）约 3ms 出图，专为 Agent 快速迭代设计。实测 18 部件桌面场景 `eval --strict --scene` 含 GLB+PNG+SVG 导出整进程约 0.2s、峰值内存 ~11 MB（简单模型 ~6 MB），对电脑基本没有负担。建模/布尔也走 CPU（仅大网格 ≥8000 三角形时布尔会开 2 个线程）。
+- **最终质量走 GPU（OptiX/CUDA）**：把 3d-agent 导出的 `.glb` 交给本机 Blender Cycles，用显卡渲染：
+
+  ```bash
+  # 1) 3d-agent 建模 + 严格校验 + 导出（默认米；GLB 保留 PBR/发光/透明材质）
+  ./target/release/sculta.exe eval --strict --scene --out out/desk.glb examples/scenes/desk_workspace.sculta
+
+  # 2) 4060 显卡渲染（Blender Cycles，默认优先 OPTIX，其次 CUDA，再回退 CPU）
+  bash scripts/render-gpu.sh --input out/desk.glb --output out/desk_gpu.png \
+    --device OPTIX --samples 128 --width 1280 --height 720
+  ```
+
+  - `scripts/render_gpu_blender.py` 会自动导入 GLB、按模型包围盒摆相机和三盏面光、加地面、开启降噪，并打印实际使用的 GPU 设备（实测本机 RTX 4060 Laptop：`Cycles device(s): NVIDIA GeForce RTX 4060 Laptop GPU (OPTIX)`）。默认相机方位角 145°（与内置 `iso` 视角同侧，+X/+Y）。
+  - Blender 查找顺序：`$BLENDER_BIN` → `PATH` 里的 `blender` → `../.tools/blender-*/blender[.exe]`（便携版解压目录）。没有 Blender 时只影响这步 GPU 渲染与 `.blend` 导出，不影响 3d-agent 的建模/内置预览。
+  - 常用参数：`--device OPTIX|CUDA|CPU`、`--samples N`、`--width/--height`、`--azimuth/--elevation`（相机方位/俯仰角）、`--lens`、`--transparent`、`--no-ground`、`--no-denoise`、`--exposure EV`。
+  - 安装 Blender 后，`sculta eval ... --out scene.blend`（`BLENDER_BIN` 或 `PATH` 里的 `blender`）的 `.blend` 导出桥也会自动可用。
+  - 说明：GPU 只加速最终渲染；网格布尔等建模步骤仍然是 CPU（且不是性能瓶颈，除非超大网格）。
+
+---
+
+## 8. 上游跟踪与维护
 
 ```bash
 # 检查上游是否有新提交（有更新退出码 1）
