@@ -66,6 +66,21 @@ section(flange, 0.0)
     await exportMesh(weldedPlate, "glb", { strict: true }),
     "welded boolean exports must remain deterministic"
   );
+  // Explicit sphere/torus rings must be honoured (not silently replaced by defaults) in WASM (#758).
+  const ringSphere = await evalPipe("p = sphere(1, segs=6, rings=4)", { strict: true });
+  assert.equal(ringSphere.ok, true, ringSphere.text);
+  assert.equal(ringSphere.parts.p.watertight, true);
+  assert.equal(ringSphere.parts.p.verts, 20, "sphere(segs=6, rings=4) verts");
+  assert.equal(ringSphere.parts.p.faces, 24, "sphere(segs=6, rings=4) faces");
+  assert.equal(ringSphere.parts.p.non_manifold_edges, 0);
+  assert.equal(ringSphere.parts.p.boundary_edges, 0);
+  const ringTorus = await evalPipe("p = torus(2, 0.5, segs=6, rings=4)", { strict: true });
+  assert.equal(ringTorus.ok, true, ringTorus.text);
+  assert.equal(ringTorus.parts.p.watertight, true);
+  assert.equal(ringTorus.parts.p.verts, 24, "torus(segs=6, rings=4) verts");
+  assert.equal(ringTorus.parts.p.faces, 24, "torus(segs=6, rings=4) faces");
+  assert.equal(ringTorus.parts.p.non_manifold_edges, 0);
+  assert.equal(ringTorus.parts.p.boundary_edges, 0);
   const nativeWeldCli = join(ROOT, "target", "release", process.platform === "win32" ? "sculta.exe" : "sculta");
   if (existsSync(nativeWeldCli)) {
     const native = JSON.parse(execFileSync(nativeWeldCli, ["eval", "--strict", "--json"], {
