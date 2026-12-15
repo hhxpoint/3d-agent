@@ -42,6 +42,13 @@
 - 新增 [examples/scenes/desk_workspace.sculta](../examples/scenes/desk_workspace.sculta)（18 部件桌面场景：bevel/shell/arc_tube/cone/icosphere/emissive 材质）+ 预览 `examples/scenes/desk_workspace.png`；`eval --strict --scene --critique` 输出 `OK parts=18` 且 critique 0 警告（约 33ms）。
 - README 顶部链接该手册。
 
+### 仓库主页升级（图文并茂）
+
+- 重写根 `README.md` 为 3d-agent 专属门面：`banner.svg` 横幅 + 徽章、**独特思考（CPU 快通道 vs GPU 质感通道）**、`pipeline.svg` 管线图、`showcase_compare.png` 同场景实拍对比、preset 表、输出树、快速开始与 MCP 接入、文档地图、上游署名与许可。
+- 新增 `assets/readme/`：`banner.svg`、`pipeline.svg`、`showcase_compare.png`、`cpu_preview.png`（768px）、`gpu_hero.png`（1600×900 hero 成片）。
+- 上游原始 README 存档为 `docs/upstream-README.md`（来自 `upstream/main`），并在 README 中声明来源与链接。
+- `examples/scenes/desk_workspace.png` 更新为 768px CPU 预览；仓库 About 描述与 topics 同步更新。
+
 ### 一键场景管线（CPU 快速迭代 + GPU 质感定稿）
 
 - 新增 `scripts/scene_pipeline.py` + `scripts/scene.sh` / `scripts/scene.cmd`：一条命令完成 strict eval + critique → CPU 预览/蓝图/GLB（可加 STEP）→ 可选 Blender GPU 终图 → 输出 `manifest.json` + `summary.md` + 日志。

@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 400" width="1280" height="400" role="img" aria-label="3d-agent - prompt to parametric 3D scene to polished hero image">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0a1122"/>
+      <stop offset="0.55" stop-color="#0e1a33"/>
+      <stop offset="1" stop-color="#0b1626"/>
+    </linearGradient>
+    <linearGradient id="titleGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#7dd3fc"/>
+      <stop offset="0.45" stop-color="#f8fafc"/>
+      <stop offset="1" stop-color="#fcd34d"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#27406b" stroke-width="0.6" opacity="0.35"/>
+    </pattern>
+    <radialGradient id="glowA" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#38bdf8" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#38bdf8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowB" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#f59e0b" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#f59e0b" stop-opacity="0"/>
+    </radialGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <rect width="1280" height="400" rx="24" fill="url(#bg)"/>
+  <rect width="1280" height="400" rx="24" fill="url(#grid)"/>
+  <circle cx="1050" cy="70" r="240" fill="url(#glowB)"/>
+  <circle cx="120" cy="370" r="230" fill="url(#glowA)"/>
+
+  <g font-family="Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="64" y="88" fill="#67e8f9" font-size="15" font-weight="700" letter-spacing="4">HHXPOINT / 3D-AGENT</text>
+    <text x="60" y="188" font-size="96" font-weight="800" fill="url(#titleGrad)" letter-spacing="-1">3d-agent</text>
+    <text x="64" y="234" fill="#e2e8f0" font-size="25" font-weight="600">Prompt → parametric 3D scene → polished hero image.</text>
+    <text x="64" y="266" fill="#94a3b8" font-size="17">CPU fast lane for millisecond iteration · GPU (OptiX/CUDA) hero lane for the final look.</text>
+
+    <g font-size="14.5" font-weight="600">
+      <rect x="64" y="298" width="196" height="32" rx="16" fill="#10263d" stroke="#1f4f6b"/>
+      <text x="84" y="319" fill="#7dd3fc">CPU eval 10–40 ms</text>
+      <rect x="272" y="298" width="200" height="32" rx="16" fill="#2a1f0b" stroke="#6b4a12"/>
+      <text x="292" y="319" fill="#fcd34d">GPU RTX 4060 · OptiX</text>
+      <rect x="484" y="298" width="176" height="32" rx="16" fill="#12241f" stroke="#1f5f4a"/>
+      <text x="504" y="319" fill="#6ee7b7">GPL-3.0-or-later</text>
+    </g>
+  </g>
+
+  <!-- right illustration: one command, two lanes -->
+  <g font-family="Segoe UI, Helvetica, Arial, sans-serif">
+    <rect x="820" y="56" width="404" height="288" rx="22" fill="#0d1830" stroke="#22375c" stroke-width="1.5"/>
+    <text x="846" y="92" fill="#94a3b8" font-size="12.5" font-weight="700" letter-spacing="2">ONE COMMAND · TWO LANES</text>
+
+    <rect x="846" y="114" width="98" height="60" rx="12" fill="#0e2f45" stroke="#38bdf8"/>
+    <text x="895" y="140" fill="#7dd3fc" font-size="17" font-weight="700" text-anchor="middle">CPU</text>
+    <text x="895" y="160" fill="#9bd8f5" font-size="12" text-anchor="middle">~0.2 s</text>
+    <line x1="946" y1="144" x2="976" y2="144" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <rect x="980" y="114" width="98" height="60" rx="12" fill="#33240a" stroke="#f59e0b"/>
+    <text x="1029" y="140" fill="#fcd34d" font-size="17" font-weight="700" text-anchor="middle">GPU</text>
+    <text x="1029" y="160" fill="#f5d48a" font-size="12" text-anchor="middle">OptiX</text>
+    <line x1="1080" y1="144" x2="1110" y2="144" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <rect x="1114" y="114" width="86" height="60" rx="12" fill="#0b2e24" stroke="#34d399"/>
+    <text x="1157" y="140" fill="#6ee7b7" font-size="16" font-weight="700" text-anchor="middle">hero</text>
+    <text x="1157" y="160" fill="#9fe9cd" font-size="12" text-anchor="middle">128 spp</text>
+
+    <text x="846" y="210" fill="#cbd5e1" font-size="14.5" font-weight="600">scene.sculta → eval → preview.png → hero.png</text>
+    <text x="846" y="242" fill="#94a3b8" font-size="13.5">strict watertight · lint clean · GLB / STEP export</text>
+    <text x="846" y="272" fill="#94a3b8" font-size="13.5">Bloom · AgX · studio lights · OptiX denoise</text>
+    <text x="846" y="302" fill="#94a3b8" font-size="13.5">manifest.json + summary.md for every build</text>
+  </g>
+</svg>
