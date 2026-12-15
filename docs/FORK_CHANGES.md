@@ -36,6 +36,12 @@
 - GitHub Actions CI（`hhxpoint/3d-agent`，run 49466090686，commit `62d8b9b`）：**success** —— Clippy、Rust workspace test suite、WASM & npm smoke（含新增 rings 断言）、Local path guard、OpenCASCADE STEP 验证全部通过；pinned actions 全部正常执行。
 - `Upstream Watch` 手动 `workflow_dispatch` 测试（run 49465915192）：**success**，日志确认 `Up to date.`。
 
+### 文档与示例（场景建模工作流）
+
+- 新增 [docs/3D-AGENT_GUIDE.md](3D-AGENT_GUIDE.md)：中文场景构建手册——CLI 速查、MCP 4 工具与参数、`--root` 配置、建模→校验→渲染→导出标准流程、Sculta-Pipe 速查、实测常见坑、上游同步命令。
+- 新增 [examples/scenes/desk_workspace.sculta](../examples/scenes/desk_workspace.sculta)（18 部件桌面场景：bevel/shell/arc_tube/cone/icosphere/emissive 材质）+ 预览 `examples/scenes/desk_workspace.png`；`eval --strict --scene --critique` 输出 `OK parts=18` 且 critique 0 警告（约 33ms）。
+- README 顶部链接该手册。
+
 ### 已知未做（保留给后续迭代，避免大改）
 
 - 上游 **#191**：README `~1.7–1.8 MB`、`<800 tokens` 等预算与实际产物漂移，文档存在多个 token 数字；需要先决定新预算并在 CI 跑 `tests/e2e` 预算测试。
