@@ -1,0 +1,117 @@
+# Demo 02 — “爬山虎的脚” (Ye Shengtao) · summer courtyard wall in full leaf
+# Z-up, metres. Ivy leaves: tips down, evenly laid over the plaster; young red leaves at the growing top;
+# tendril "feet" with round pads are showcased in two small bare plaster windows (leaves omitted there).
+
+# ---------- ground & garden path ----------
+lawn = box(8.4, 5.4, 0.08, z0=-0.08) | mat("lawn", color=(0.34, 0.58, 0.26), roughness=0.92)
+slab_1 = box(0.85, 0.55, 0.035, z0=0.0, at=(0.35, 0.95, 0)) | mat("stone_path", color=(0.72, 0.70, 0.64), roughness=0.82)
+slab_2 = box(0.80, 0.60, 0.035, z0=0.0, at=(0.25, 1.65, 0)) | mat("stone_path", color=(0.72, 0.70, 0.64), roughness=0.82)
+slab_3 = box(0.85, 0.50, 0.035, z0=0.0, at=(-0.25, 2.30, 0)) | mat("stone_path", color=(0.72, 0.70, 0.64), roughness=0.82)
+slab_4 = box(0.70, 0.55, 0.035, z0=0.0, at=(1.25, 1.45, 0)) | mat("stone_path", color=(0.72, 0.70, 0.64), roughness=0.82)
+
+# ---------- courtyard wall: stone plinth + warm plaster body + terracotta cap ----------
+wall_base = box(6.6, 0.28, 0.34, z0=0.0, at=(0, 0, 0)) | mat("stone_plinth", color=(0.64, 0.62, 0.57), roughness=0.86)
+wall_body = box(6.6, 0.24, 2.36, z0=0.34, at=(0, 0, 0)) | mat("plaster", color=(0.94, 0.89, 0.79), roughness=0.88)
+wall_cap = union([
+  box(6.8, 0.38, 0.14, z0=2.70, at=(0, 0, 0)),
+  box(6.84, 0.22, 0.08, z0=2.82, at=(0, 0, 0))
+]) | mat("terracotta", color=(0.72, 0.36, 0.24), roughness=0.75)
+
+# ---------- wooden window with 2x2 blue panes ----------
+window_frame = union([
+  box(0.94, 0.07, 0.08, at=(2.05, 0.155, 2.04)),
+  box(0.94, 0.07, 0.08, at=(2.05, 0.155, 1.16)),
+  box(0.08, 0.07, 0.88, at=(1.61, 0.155, 1.60)),
+  box(0.08, 0.07, 0.88, at=(2.49, 0.155, 1.60)),
+  box(0.05, 0.06, 0.84, at=(2.05, 0.15, 1.60)),
+  box(0.84, 0.06, 0.05, at=(2.05, 0.15, 1.60)),
+  box(1.02, 0.12, 0.05, at=(2.05, 0.18, 1.105))
+]) | mat("window_wood", color=(0.50, 0.34, 0.20), roughness=0.75)
+pane_tl = box(0.375, 0.02, 0.375, at=(1.8375, 0.137, 1.8125)) | mat("window_glass", color=(0.42, 0.62, 0.80), roughness=0.08, metallic=0.1)
+pane_tr = box(0.375, 0.02, 0.375, at=(2.2625, 0.137, 1.8125)) | mat("window_glass", color=(0.42, 0.62, 0.80), roughness=0.08, metallic=0.1)
+pane_bl = box(0.375, 0.02, 0.375, at=(1.8375, 0.137, 1.3875)) | mat("window_glass", color=(0.42, 0.62, 0.80), roughness=0.08, metallic=0.1)
+pane_br = box(0.375, 0.02, 0.375, at=(2.2625, 0.137, 1.3875)) | mat("window_glass", color=(0.42, 0.62, 0.80), roughness=0.08, metallic=0.1)
+
+# ---------- warm wooden door at the right end ----------
+door = box(0.62, 0.05, 1.75, at=(2.93, 0.145, 1.215)) | mat("door_wood", color=(0.46, 0.30, 0.18), roughness=0.75)
+door_knob = sphere(0.035, segs=20, rings=14, at=(2.74, 0.205, 1.15)) | mat("brass", color=(0.85, 0.68, 0.25), metallic=0.9, roughness=0.25)
+door_step = box(0.86, 0.42, 0.06, z0=0.0, at=(2.93, 0.36, 0)) | mat("step_stone", color=(0.68, 0.66, 0.60), roughness=0.85)
+
+# ---------- climbing vines (嫩茎) ----------
+vine_1 = tube([(-2.20, 0.192, 0.40), (-2.02, 0.192, 0.80), (-2.22, 0.192, 1.25), (-2.25, 0.192, 1.65), (-2.05, 0.192, 2.10), (-2.12, 0.192, 2.56)], r=0.024) | mat("vine_old", color=(0.36, 0.40, 0.18), roughness=0.70)
+vine_2 = tube([(-0.90, 0.192, 0.40), (-0.78, 0.192, 0.80), (-0.90, 0.192, 1.14), (-0.80, 0.192, 1.55), (-0.96, 0.192, 2.00), (-0.82, 0.192, 2.56)], r=0.022) | mat("vine_old", color=(0.36, 0.40, 0.18), roughness=0.70)
+vine_3 = tube([(0.55, 0.192, 0.40), (0.70, 0.192, 0.85), (0.52, 0.192, 1.30), (0.72, 0.192, 1.75), (0.90, 0.192, 2.15), (1.10, 0.192, 2.45)], r=0.020) | mat("vine_young", color=(0.40, 0.58, 0.24), roughness=0.68)
+
+# ---------- ivy leaf mosaic (28 leaves, tips down; 4 bare spots showcase the "feet") ----------
+# ---- leaf shape: 3-lobed ivy leaf, tip pointing DOWN (叶尖一顺儿朝下), facing +Y ----
+def leaf(x, z, s=1.66, ang=0) = extrude2d([(0, -0.17), (-0.045, -0.10), (-0.095, -0.065), (-0.13, 0.005), (-0.135, 0.075), (-0.10, 0.125), (-0.04, 0.13), (0, 0.09), (0.04, 0.13), (0.10, 0.125), (0.135, 0.075), (0.13, 0.005), (0.095, -0.065), (0.045, -0.10)], 0, 0.022) | rot(90, 0, 0) | rot(0, ang, 0) | scale(s, s, s) | move(x, 0.126 + 0.022 * s, z)
+
+leaf_01 = leaf(-2.95, 0.64, 1.64, -4) | mat("ivy_deep", color=(0.11, 0.33, 0.16), roughness=0.62)
+leaf_02 = leaf(-2.37, 0.64, 1.66, -1) | mat("ivy_deep", color=(0.11, 0.33, 0.16), roughness=0.62)
+leaf_03 = leaf(-1.79, 0.64, 1.68, 2) | mat("ivy_leaf", color=(0.18, 0.48, 0.22), roughness=0.58)
+leaf_04 = leaf(-1.21, 0.64, 1.65, -4) | mat("ivy_deep", color=(0.11, 0.33, 0.16), roughness=0.62)
+leaf_05 = leaf(-0.63, 0.64, 1.67, -1) | mat("ivy_leaf", color=(0.18, 0.48, 0.22), roughness=0.58)
+leaf_06 = leaf(-0.05, 0.64, 1.64, 2) | mat("ivy_deep", color=(0.11, 0.33, 0.16), roughness=0.62)
+leaf_07 = leaf(0.53, 0.64, 1.66, -4) | mat("ivy_deep", color=(0.11, 0.33, 0.16), roughness=0.62)
+leaf_08 = leaf(1.11, 0.64, 1.68, -1) | mat("ivy_leaf", color=(0.18, 0.48, 0.22), roughness=0.58)
+leaf_09 = leaf(-2.95, 1.2, 1.67, -2) | mat("ivy_deep", color=(0.11, 0.33, 0.16), roughness=0.62)
+leaf_10 = leaf(-2.37, 1.2, 1.64, 1) | mat("ivy_leaf", color=(0.18, 0.48, 0.22), roughness=0.58)
+leaf_11 = leaf(-1.79, 1.2, 1.66, 4) | mat("ivy_leaf", color=(0.18, 0.48, 0.22), roughness=0.58)
+leaf_12 = leaf(-0.05, 1.2, 1.67, 4) | mat("ivy_leaf", color=(0.18, 0.48, 0.22), roughness=0.58)
+leaf_13 = leaf(0.53, 1.2, 1.64, -2) | mat("ivy_lime", color=(0.44, 0.70, 0.28), roughness=0.58)
+leaf_14 = leaf(1.11, 1.2, 1.66, 1) | mat("ivy_leaf", color=(0.18, 0.48, 0.22), roughness=0.58)
+leaf_15 = leaf(-2.95, 1.78, 1.65, 0) | mat("ivy_leaf", color=(0.18, 0.48, 0.22), roughness=0.58)
+leaf_16 = leaf(-1.21, 1.78, 1.66, 0) | mat("ivy_leaf", color=(0.18, 0.48, 0.22), roughness=0.58)
+leaf_17 = leaf(-0.63, 1.78, 1.68, 3) | mat("ivy_lime", color=(0.44, 0.70, 0.28), roughness=0.58)
+leaf_18 = leaf(-0.05, 1.78, 1.65, -3) | mat("ivy_leaf", color=(0.18, 0.48, 0.22), roughness=0.58)
+leaf_19 = leaf(0.53, 1.78, 1.67, 0) | mat("ivy_lime", color=(0.44, 0.70, 0.28), roughness=0.58)
+leaf_20 = leaf(1.11, 1.78, 1.64, 3) | mat("ivy_leaf", color=(0.18, 0.48, 0.22), roughness=0.58)
+leaf_21 = leaf(-2.95, 2.36, 1.68, 2) | mat("ivy_lime", color=(0.44, 0.70, 0.28), roughness=0.58)
+leaf_22 = leaf(-2.37, 2.36, 1.65, -4) | mat("ivy_leaf", color=(0.18, 0.48, 0.22), roughness=0.58)
+leaf_23 = leaf(-1.79, 2.36, 1.67, -1) | mat("ivy_lime", color=(0.44, 0.70, 0.28), roughness=0.58)
+leaf_24 = leaf(-1.21, 2.36, 1.64, 2) | mat("ivy_leaf", color=(0.18, 0.48, 0.22), roughness=0.58)
+leaf_25 = leaf(-0.63, 2.36, 1.66, -4) | mat("ivy_leaf", color=(0.18, 0.48, 0.22), roughness=0.58)
+leaf_26 = leaf(-0.05, 2.36, 1.68, -1) | mat("ivy_lime", color=(0.44, 0.70, 0.28), roughness=0.58)
+leaf_27 = leaf(0.53, 2.36, 1.65, 2) | mat("ivy_young", color=(0.82, 0.38, 0.30), roughness=0.56)
+leaf_28 = leaf(1.11, 2.36, 1.67, -4) | mat("ivy_young", color=(0.82, 0.38, 0.30), roughness=0.56)
+
+# ---------- feet: 细丝像蜗牛触角 + 小圆片巴住墙 ----------
+# ---- 爬山虎的脚: cluster of 6 young red tendrils (嫩红细丝) with round pads (小圆片) ----
+ivy_foot_young = union([
+  tube([(-0.855, 0.192, 1.14), (-0.805, 0.154, 1.263), (-0.78, 0.133, 1.35)], r=0.010),
+  cyl(0.032, 0.016, segs=20, axis=y, at=(-0.78, 0.133, 1.35)),
+  tube([(-0.855, 0.192, 1.14), (-0.746, 0.154, 1.128), (-0.66, 0.133, 1.08)], r=0.010),
+  cyl(0.032, 0.016, segs=20, axis=y, at=(-0.66, 0.133, 1.08)),
+  tube([(-0.855, 0.192, 1.14), (-0.726, 0.154, 1.228), (-0.62, 0.133, 1.28)], r=0.010),
+  cyl(0.032, 0.016, segs=20, axis=y, at=(-0.62, 0.133, 1.28)),
+  tube([(-0.855, 0.192, 1.14), (-0.675, 0.154, 1.168), (-0.52, 0.133, 1.16)], r=0.010),
+  cyl(0.032, 0.016, segs=20, axis=y, at=(-0.52, 0.133, 1.16)),
+  tube([(-0.855, 0.192, 1.14), (-0.765, 0.154, 1.188), (-0.7, 0.133, 1.2)], r=0.010),
+  cyl(0.032, 0.016, segs=20, axis=y, at=(-0.7, 0.133, 1.2)),
+  tube([(-0.855, 0.192, 1.14), (-0.696, 0.154, 1.278), (-0.56, 0.133, 1.38)], r=0.010),
+  cyl(0.032, 0.016, segs=20, axis=y, at=(-0.56, 0.133, 1.38))
+]) | mat("ivy_young", color=(0.82, 0.38, 0.30), roughness=0.56)
+
+# ---- older tendrils / pads that have turned grey (触着墙的逐渐变成灰色) ----
+ivy_foot_old = union([
+  tube([(-2.138, 0.192, 1.8), (-2.067, 0.154, 1.888), (-2.02, 0.133, 1.94)], r=0.010),
+  cyl(0.032, 0.016, segs=20, axis=y, at=(-2.02, 0.133, 1.94)),
+  tube([(-2.138, 0.192, 1.8), (-2.017, 0.154, 1.788), (-1.92, 0.133, 1.74)], r=0.010),
+  cyl(0.032, 0.016, segs=20, axis=y, at=(-1.92, 0.133, 1.74)),
+  tube([(-2.138, 0.192, 1.8), (-1.937, 0.154, 1.878), (-1.76, 0.133, 1.92)], r=0.010),
+  cyl(0.032, 0.016, segs=20, axis=y, at=(-1.76, 0.133, 1.92)),
+  tube([(-2.138, 0.192, 1.8), (-1.907, 0.154, 1.778), (-1.7, 0.133, 1.72)], r=0.010),
+  cyl(0.032, 0.016, segs=20, axis=y, at=(-1.7, 0.133, 1.72))
+]) | mat("ivy_grey", color=(0.55, 0.52, 0.46), roughness=0.72)
+
+
+# ---------- potted flowers on the lawn ----------
+pot_pink = pipe(0.13, 0.10, 0.22, segs=32, z0=0.0, at=(2.35, 0.95, 0)) | mat("pot_terracotta", color=(0.76, 0.42, 0.28), roughness=0.80)
+bloom_pink = sphere(0.11, segs=24, rings=16, at=(2.35, 0.95, 0.270)) | mat("bloom_pink", color=(0.95, 0.45, 0.58), roughness=0.70)
+pot_yellow = pipe(0.13, 0.10, 0.22, segs=32, z0=0.0, at=(2.72, 0.92, 0)) | mat("pot_cream", color=(0.92, 0.86, 0.74), roughness=0.80)
+bloom_yellow = sphere(0.105, segs=24, rings=16, at=(2.72, 0.92, 0.256)) | mat("bloom_yellow", color=(0.98, 0.80, 0.22), roughness=0.70)
+
+# ---------- bright flower tufts on the lawn ----------
+tuft_pink = sphere(0.08, segs=20, rings=14, at=(-1.20, 1.90, 0.08)) | mat("bloom_pink", color=(0.95, 0.45, 0.58), roughness=0.70)
+tuft_white = sphere(0.07, segs=20, rings=14, at=(-1.45, 1.55, 0.07)) | mat("bloom_white", color=(0.98, 0.96, 0.92), roughness=0.70)
+tuft_yellow = sphere(0.075, segs=20, rings=14, at=(0.75, 2.15, 0.075)) | mat("bloom_yellow", color=(0.98, 0.80, 0.22), roughness=0.70)

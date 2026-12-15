@@ -164,6 +164,8 @@ def main() -> int:
     ap.add_argument("--azimuth", type=float, default=145.0, help="GPU camera azimuth (deg)")
     ap.add_argument("--elevation", type=float, default=26.0, help="GPU camera elevation (deg)")
     ap.add_argument("--lens", type=float, default=50.0, help="GPU camera focal length (mm)")
+    ap.add_argument("--zoom", type=float, default=1.0, help="GPU camera distance multiplier (<1 = closer)")
+    ap.add_argument("--target", default=None, help="GPU look-at override: x,y,z (default: scene bbox center)")
     ap.add_argument("--exposure", type=float, default=0.0, help="GPU film exposure (EV)")
     ap.add_argument("--transparent", action="store_true", help="GPU transparent film")
     ap.add_argument("--no-ground", action="store_true", help="GPU no backdrop ground plane")
@@ -187,8 +189,15 @@ def main() -> int:
 
     t_start = time.perf_counter()
     scene = resolve_scene(args.scene)
-    name = args.name or scene.stem
-    out_dir = Path(args.out_dir).resolve() if args.out_dir else (scene.parent / "out" / name if scene.parent.name != "out" else scene.parent)
+    name = args.name or (scene.parent.name if scene.stem == "scene" else scene.stem)
+    if args.out_dir:
+        out_dir = Path(args.out_dir).resolve()
+    elif scene.stem == "scene" and scene.parent.name != "out":
+        out_dir = scene.parent / "out"
+    elif scene.parent.name == "out":
+        out_dir = scene.parent
+    else:
+        out_dir = scene.parent / "out" / name
     out_dir.mkdir(parents=True, exist_ok=True)
 
     sculta = find_sculta()
@@ -312,6 +321,10 @@ def main() -> int:
                    "--quality", render_quality,
                    "--samples", str(args.samples), "--width", str(args.width), "--height", str(args.height),
                    "--azimuth", str(args.azimuth), "--elevation", str(args.elevation), "--lens", str(args.lens)]
+        if args.zoom != 1.0:
+            gpu_cmd += ["--zoom", str(args.zoom)]
+        if args.target:
+            gpu_cmd += ["--target", args.target]
         if args.exposure:
             gpu_cmd += ["--exposure", str(args.exposure)]
         if args.transparent:
@@ -330,7 +343,8 @@ def main() -> int:
                 gpu_device_line = line.split("Cycles device(s):", 1)[1].strip()
                 break
         if grc == 0 and hero_path.exists():
-            manifest["gpu"].update({"used": True, "device": gpu_device_line, "wall_ms": gpu_wall, "log": str(out_dir / "gpu.log")})
+            manifest["gpu"].update({"used": True, "device": gpu_device_line, "wall_ms": gpu_wall, "log": str(out_dir / "gpu.log"),
+                                 "zoom": args.zoom, "target": args.target})
             manifest["outputs"]["hero"] = str(hero_path)
             manifest["outputs"]["hero_source"] = "gpu"
             print(f"[pipeline] GPU: {gpu_device_line or device} - {ms(gpu_wall)} -> {hero_path}")

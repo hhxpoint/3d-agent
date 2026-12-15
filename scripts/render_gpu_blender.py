@@ -20,6 +20,8 @@ Options after `--`:
     --azimuth DEG       camera azimuth around Z (default 145, i.e. +X/+Y like the CPU iso view)
     --elevation DEG     camera elevation above horizon (default 26)
     --lens MM           camera focal length (default 50)
+    --zoom F            camera distance multiplier (<1 = closer, default 1.0)
+    --target X,Y,Z      look-at point override (default: scene bounding-box center)
     --no-ground         do not add a backdrop ground plane
     --no-denoise        disable Cycles denoising
     --transparent       transparent film (no world background/ground)
@@ -77,6 +79,8 @@ def parse_args():
         "azimuth": 145.0,
         "elevation": 26.0,
         "lens": 50.0,
+        "zoom": 1.0,
+        "target": None,
         "ground": True,
         "denoise": True,
         "transparent": False,
@@ -110,6 +114,10 @@ def parse_args():
             opts["elevation"] = float(argv[i + 1]); i += 2
         elif a == "--lens":
             opts["lens"] = float(argv[i + 1]); i += 2
+        elif a == "--zoom":
+            opts["zoom"] = float(argv[i + 1]); i += 2
+        elif a == "--target":
+            opts["target"] = tuple(float(v) for v in argv[i + 1].split(",")); i += 2
         elif a == "--exposure":
             opts["exposure"] = float(argv[i + 1]); i += 2
         elif a == "--fstop":
@@ -308,12 +316,13 @@ def main():
     bpy.context.collection.objects.link(cam)
     scene.camera = cam
     fov = 2.0 * math.atan(36.0 / (2.0 * opts["lens"]))
-    dist = radius / math.sin(fov * 0.5) * 1.08
+    dist = radius / math.sin(fov * 0.5) * 1.08 * opts["zoom"]
+    target = Vector(opts["target"]) if opts["target"] else center
     az = math.radians(opts["azimuth"])
     el = math.radians(opts["elevation"])
     direction = Vector((math.sin(az) * math.cos(el), -math.cos(az) * math.cos(el), math.sin(el)))
-    cam.location = center + direction * dist
-    look_at(cam, center)
+    cam.location = target + direction * dist
+    look_at(cam, target)
     if opts["dof"]:
         cam_data.dof.use_dof = True
         cam_data.dof.focus_distance = dist

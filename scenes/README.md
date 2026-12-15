@@ -33,4 +33,6 @@ bash scripts/scene.sh <slug> --preset hero
 
 ## 已有示例
 
-- [desk_workspace.sculta](desk_workspace.sculta) — 18 部件桌面工作台（`examples/scenes/` 下，含 CPU 预览与 GPU 终图样例）。
+- [tom_sawyer_fence/](tom_sawyer_fence/) — **Demo 01 · 汤姆·索亚周末刷栅栏**（Mark Twain 原著第 2 章）：米白/木色半刷篱笆、白灰桶与长柄刷、红黄拼色风筝、彩色弹珠/蓝玻璃/铜把手/铁皮小兵；汤姆草帽+蓝背带裤坐木箱吃苹果，本·罗杰斯红衬衫举刷施工。51 个命名部件，strict 全水密、lint clean；`out/` 含 `hero.png`（RTX 4060 OptiX 质感终图）。
+- [boston_ivy_wall/](boston_ivy_wall/) — **Demo 02 · 爬山虎的脚（叶圣陶）夏日小院墙**：米白灰泥墙+赤陶瓦帽+木窗蓝玻璃+木门；28 片叶尖朝下的爬山虎叶（嫩红→嫩绿→深绿渐变），两条“脚”的特写：像蜗牛触角的嫩红细丝 + 小圆片巴墙，以及变灰的老脚；石板小径、花盆与花球。56 个命名部件，strict 全水密、lint clean。
+- [desk_workspace.sculta](../examples/scenes/desk_workspace.sculta) — 18 部件桌面工作台（`examples/scenes/` 下，含 CPU 预览与 GPU 终图样例）。

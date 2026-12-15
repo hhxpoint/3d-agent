@@ -136,7 +136,7 @@ bash scripts/scene.sh scenes/<slug>/scene.sculta --preset hero --samples 256 --w
 | `standard` | auto | 96 | 1280×720 | standard（bloom + AgX M-H contrast） | 约 40–70 s |
 | `hero` | auto | 128 | 1600×900 | hero（更柔灯光/更深反弹/bloom） | **137.9 s**（128 spp / 1600×900） |
 
-- GPU 模式：`--gpu auto`（默认，找到 Blender 就用 OptiX→CUDA→CPU 回退）/ `off` / `optix` / `cuda` / `cpu`；`--samples / --width / --height / --azimuth / --elevation / --lens / --no-bloom / --transparent / --no-ground / --dof` 可覆盖 preset。
+- GPU 模式：`--gpu auto`（默认，找到 Blender 就用 OptiX→CUDA→CPU 回退）/ `off` / `optix` / `cuda` / `cpu`；`--samples / --width / --height / --azimuth / --elevation / --lens / --zoom / --target / --exposure / --no-bloom / --transparent / --no-ground / --dof` 可覆盖 preset。
 - 输出（默认 `<scene 目录>/out/<name>/`，可用 `--out-dir` 指定）：
   - `hero.png`（GPU 终图；无 GPU 时回退为 preview）
   - `preview.png`（CPU 四视图预览）
@@ -234,7 +234,7 @@ bash scripts/scene.sh scenes/<slug>/scene.sculta --preset hero --samples 256 --w
   - `scripts/render_gpu_blender.py` 会自动导入 GLB、按模型包围盒摆相机和三盏面光、加地面、开启降噪，并打印实际使用的 GPU 设备（实测本机 RTX 4060 Laptop：`Cycles device(s): NVIDIA GeForce RTX 4060 Laptop GPU (OPTIX)`）。默认相机方位角 145°（与内置 `iso` 视角同侧，+X/+Y）。
   - **质感档 `--quality draft|standard|hero`**：控制反弹深度、自适应采样（hero: threshold 0.02 / min 24）、灯光柔和度、地面粗糙度与色彩管理（AgX；standard/hero 用 `AgX - Medium High Contrast`）。standard/hero 默认开启 **Bloom 辉光**（Blender 5.3 合成器 node group，让发光屏/台灯有柔光溢出）、**环境渐变背景**（冷灰蓝地平线 → 柔和顶光）；hero 进一步加大面光尺寸。`--no-bloom` 可关，`--dof --fstop 2.8` 可开景深。实测 hero（128 spp、1600×900）约 138 s，示例输出 `examples/scenes/desk_workspace_gpu.png`。
   - Blender 查找顺序：`$BLENDER_BIN` → `PATH` 里的 `blender` → `../.tools/blender-*/blender[.exe]`（便携版解压目录）。没有 Blender 时只影响这步 GPU 渲染与 `.blend` 导出，不影响 3d-agent 的建模/内置预览。
-  - 常用参数：`--device OPTIX|CUDA|CPU`、`--quality draft|standard|hero`、`--samples N`、`--width/--height`、`--azimuth/--elevation`（相机方位/俯仰角）、`--lens`、`--transparent`、`--no-ground`、`--no-bloom`、`--dof/--fstop`、`--no-denoise`、`--exposure EV`。
+  - 常用参数：`--device OPTIX|CUDA|CPU`、`--quality draft|standard|hero`、`--samples N`、`--width/--height`、`--azimuth/--elevation`（相机方位/俯仰角）、`--lens`、`--zoom`（<1 拉近）、`--target x,y,z`（改看向点）、`--transparent`、`--no-ground`、`--no-bloom`、`--dof/--fstop`、`--no-denoise`、`--exposure EV`。
   - 安装 Blender 后，`sculta eval ... --out scene.blend`（`BLENDER_BIN` 或 `PATH` 里的 `blender`）的 `.blend` 导出桥也会自动可用。
   - 说明：GPU 只加速最终渲染；网格布尔等建模步骤仍然是 CPU（且不是性能瓶颈，除非超大网格）。
 

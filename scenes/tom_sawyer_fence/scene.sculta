@@ -1,0 +1,155 @@
+# Demo 01 — Tom Sawyer whitewashing the fence (Mark Twain, ch. 2)
+# Z-up, metres. Every visible solid is a named part so `--scene` exports/renders the whole story together.
+
+# ---------- ground ----------
+lawn = box(10.4, 7.0, 0.08, z0=-0.08) | mat("lawn", color=(0.32, 0.56, 0.24), roughness=0.92)
+sidewalk = box(9.2, 1.20, 0.05, z0=0.0, at=(0, 1.05, 0)) | mat("sidewalk", color=(0.83, 0.80, 0.73), roughness=0.86)
+
+# ---------- Aunt Polly's board fence: left part whitewashed, right part still bare wood ----------
+fence_painted = box(4.0, 0.10, 2.15, z0=0.0, at=(-1.5, 0.40, 0)) | mat("whitewash", color=(0.94, 0.93, 0.88), roughness=0.72)
+fence_bare = box(3.0, 0.10, 2.15, z0=0.0, at=(2.0, 0.40, 0)) | mat("fence_wood", color=(0.58, 0.40, 0.24), roughness=0.82)
+fence_fresh = box(0.72, 0.02, 1.20, at=(0.88, 0.467, 1.10)) | mat("whitewash", color=(0.94, 0.93, 0.88), roughness=0.72)
+post_l = union([
+  box(0.16, 0.16, 2.30, z0=0.0, at=(-3.60, 0.36, 0)),
+  box(0.22, 0.22, 0.07, z0=2.30, at=(-3.60, 0.36, 0))
+]) | mat("post_wood", color=(0.42, 0.29, 0.17), roughness=0.80)
+post_r = union([
+  box(0.16, 0.16, 2.30, z0=0.0, at=(3.60, 0.36, 0)),
+  box(0.22, 0.22, 0.07, z0=2.30, at=(3.60, 0.36, 0))
+]) | mat("post_wood", color=(0.42, 0.29, 0.17), roughness=0.80)
+
+# ---------- summer tree (foreground-left shade) ----------
+tree_trunk = cyl(0.16, 1.50, segs=24, z0=0.0, at=(-2.55, 2.00, 0)) | mat("bark", color=(0.42, 0.29, 0.17), roughness=0.88)
+tree_canopy = union([
+  sphere(0.72, segs=32, rings=20, at=(-2.55, 2.00, 2.22)),
+  sphere(0.58, segs=32, rings=20, at=(-1.95, 1.95, 2.35)),
+  sphere(0.52, segs=32, rings=20, at=(-2.95, 2.15, 2.42)),
+  sphere(0.48, segs=32, rings=20, at=(-2.35, 2.35, 2.55))
+]) | mat("foliage", color=(0.24, 0.52, 0.22), roughness=0.82)
+
+# ---------- wooden crate Tom sits on ----------
+crate = box(0.56, 0.44, 0.42, z0=0.05, at=(-0.95, 1.42, 0)) | mat("crate_wood", color=(0.62, 0.45, 0.27), roughness=0.78)
+
+# ======================= TOM (sitting, facing camera, eating the apple) =======================
+# blue denim overalls: hips + bib torso + two dangling legs (one connected solid)
+tom_overalls = union([
+  box(0.40, 0.28, 0.15, at=(-0.95, 1.40, 0.55)),
+  cyl(0.17, 0.38, segs=24, z0=0.60, at=(-0.95, 1.40, 0)),
+  tube([(-1.07, 1.40, 0.58), (-1.10, 1.78, 0.57), (-1.10, 1.74, 0.245)], r=0.075),
+  tube([(-0.83, 1.40, 0.58), (-0.80, 1.78, 0.57), (-0.80, 1.74, 0.245)], r=0.075)
+]) | mat("denim", color=(0.16, 0.34, 0.58), roughness=0.80)
+
+# bare feet dangling above the sidewalk
+tom_foot_l = sphere(0.062, segs=20, rings=14) | scale(1.0, 1.35, 0.72) | move(-1.10, 1.77, 0.12) | mat("skin", color=(0.93, 0.71, 0.55), roughness=0.65)
+tom_foot_r = sphere(0.062, segs=20, rings=14) | scale(1.0, 1.35, 0.72) | move(-0.80, 1.77, 0.12) | mat("skin", color=(0.93, 0.71, 0.55), roughness=0.65)
+
+# cream shirt: shoulder band + two rolled sleeves, arms posed (right hand lifts the apple, left hand rests on knee)
+tom_shirt = union([
+  cone(0.175, 0.145, 0.12, segs=24, z0=0.985, at=(-0.95, 1.40, 0)),
+  tube([(-0.80, 1.40, 1.06), (-0.96, 1.64, 1.06)], r=0.06),
+  tube([(-1.10, 1.40, 1.06), (-1.22, 1.43, 1.05), (-1.25, 1.48, 0.92), (-1.19, 1.645, 0.755)], r=0.06)
+]) | mat("linen", color=(0.94, 0.90, 0.80), roughness=0.85)
+
+tom_hand_r = sphere(0.05, segs=20, rings=14, at=(-0.87, 1.715, 1.07)) | mat("skin", color=(0.93, 0.71, 0.55), roughness=0.65)
+tom_hand_l = sphere(0.05, segs=20, rings=14, at=(-1.10, 1.70, 0.70)) | mat("skin", color=(0.93, 0.71, 0.55), roughness=0.65)
+
+# head: sphere + neck + ears + nose merged into one skin part
+tom_head = union([
+  sphere(0.17, segs=32, rings=22, at=(-0.95, 1.41, 1.32)),
+  cyl(0.055, 0.13, segs=20, z0=1.11, at=(-0.95, 1.40, 0)),
+  sphere(0.045, segs=20, rings=12, at=(-1.12, 1.41, 1.32)),
+  sphere(0.045, segs=20, rings=12, at=(-0.78, 1.41, 1.32)),
+  sphere(0.03, segs=20, rings=12, at=(-0.95, 1.575, 1.30))
+]) | mat("skin", color=(0.93, 0.71, 0.55), roughness=0.65)
+
+# blue bead eyes (tangent to the head sphere, no interpenetration) + smile
+tom_eye_l = sphere(0.026, segs=16, rings=12, at=(-1.022, 1.585, 1.374)) | mat("eye_blue", color=(0.16, 0.42, 0.78), roughness=0.25)
+tom_eye_r = sphere(0.026, segs=16, rings=12, at=(-0.878, 1.585, 1.374)) | mat("eye_blue", color=(0.16, 0.42, 0.78), roughness=0.25)
+tom_mouth = arc_tube(center=(-0.95, 1.575, 1.27), rx=0.055, rz=0.028, start=-150, end=-30, r=0.011) | mat("mouth", color=(0.45, 0.18, 0.15), roughness=0.6)
+
+# worn straw hat perched on top of the curly head
+tom_hat = union([
+  cyl(0.34, 0.03, segs=44, z0=1.498, at=(-0.95, 1.41, 0)),
+  cone(0.165, 0.125, 0.17, segs=32, z0=1.518, at=(-0.95, 1.41, 0))
+]) | mat("straw", color=(0.93, 0.80, 0.45), roughness=0.72)
+
+# the apple (Ben's apple, now Tom's)
+apple = sphere(0.075, segs=28, rings=18, at=(-0.87, 1.715, 1.20)) | mat("apple_red", color=(0.82, 0.14, 0.12), roughness=0.35)
+apple_stem = cyl(0.009, 0.05, segs=10, z0=1.278, at=(-0.87, 1.715, 0)) | mat("stem", color=(0.36, 0.24, 0.12), roughness=0.8)
+
+# ======================= BEN (standing at the fence, whitewashing) =======================
+ben_boot_l = box(0.15, 0.24, 0.09, z0=0.05, at=(0.84, 0.74, 0)) | mat("boot", color=(0.25, 0.17, 0.11), roughness=0.7)
+ben_boot_r = box(0.15, 0.24, 0.09, z0=0.05, at=(1.06, 0.74, 0)) | mat("boot", color=(0.25, 0.17, 0.11), roughness=0.7)
+
+ben_pants = union([
+  box(0.36, 0.24, 0.16, at=(0.95, 0.82, 0.62)),
+  tube([(0.84, 0.82, 0.64), (0.84, 0.80, 0.40), (0.84, 0.78, 0.215)], r=0.07),
+  tube([(1.06, 0.82, 0.64), (1.06, 0.80, 0.40), (1.06, 0.78, 0.215)], r=0.07)
+]) | mat("trousers", color=(0.42, 0.30, 0.20), roughness=0.82)
+
+# red shirt: torso + both sleeves merged (right arm reaches to the brush, left hand rests on hip)
+ben_shirt = union([
+  cyl(0.175, 0.34, segs=24, z0=0.704, at=(0.95, 0.82, 0)),
+  tube([(0.86, 0.81, 0.99), (0.785, 0.80, 1.015)], r=0.05),
+  tube([(1.115, 0.80, 1.00), (1.19, 0.83, 0.84)], r=0.055)
+]) | mat("shirt_red", color=(0.80, 0.22, 0.20), roughness=0.80)
+
+ben_hand_l = sphere(0.045, segs=20, rings=14, at=(1.195, 0.83, 0.735)) | mat("skin", color=(0.93, 0.71, 0.55), roughness=0.65)
+# right hand is a ring-shaped grip around the brush handle (handle passes through the hole, no overlap)
+ben_hand_r = torus(0.04, 0.016, segs=24, rings=12) | rot(90, 0, 0) | move(0.665, 0.80, 1.02) | mat("skin", color=(0.93, 0.71, 0.55), roughness=0.65)
+
+ben_head = union([
+  sphere(0.155, segs=32, rings=22, at=(0.95, 0.80, 1.24)),
+  cyl(0.05, 0.13, segs=20, z0=1.046, at=(0.95, 0.81, 0)),
+  sphere(0.042, segs=20, rings=12, at=(0.795, 0.80, 1.24)),
+  sphere(0.042, segs=20, rings=12, at=(1.105, 0.80, 1.24)),
+  sphere(0.028, segs=20, rings=12, at=(0.95, 0.637, 1.22))
+]) | mat("skin", color=(0.93, 0.71, 0.55), roughness=0.65)
+
+ben_eye_l = sphere(0.024, segs=16, rings=12, at=(0.881, 0.634, 1.290)) | mat("eye_brown", color=(0.20, 0.13, 0.10), roughness=0.3)
+ben_eye_r = sphere(0.024, segs=16, rings=12, at=(1.019, 0.634, 1.290)) | mat("eye_brown", color=(0.20, 0.13, 0.10), roughness=0.3)
+
+# old flat cap with a small front visor
+ben_cap = union([
+  cyl(0.20, 0.028, segs=36, z0=1.397, at=(0.95, 0.80, 0)),
+  cyl(0.155, 0.085, segs=32, z0=1.401, at=(0.95, 0.80, 0)),
+  box(0.24, 0.16, 0.028, at=(0.95, 0.56, 1.404))
+]) | mat("cap_olive", color=(0.34, 0.30, 0.18), roughness=0.78)
+
+# long-handled brush touching the whitewash boundary at the fence
+brush_handle = cyl(0.018, 0.34, segs=16, axis=y, at=(0.665, 0.707, 1.02)) | mat("brush_wood", color=(0.55, 0.36, 0.18), roughness=0.7)
+brush_bristle = box(0.10, 0.05, 0.17, at=(0.665, 0.510, 1.02)) | mat("whitewash", color=(0.94, 0.93, 0.88), roughness=0.72)
+
+# bucket of whitewash on the sidewalk
+paint_bucket = pipe(0.17, 0.14, 0.24, segs=36, z0=0.05, at=(1.38, 1.08, 0)) | mat("bucket_tin", color=(0.72, 0.74, 0.78), metallic=0.85, roughness=0.32)
+paint_liquid = cyl(0.132, 0.03, segs=32, z0=0.225, at=(1.38, 1.08, 0)) | mat("whitewash", color=(0.94, 0.93, 0.88), roughness=0.72)
+
+# ======================= the "treasures" the boys traded =======================
+# patchwork kite leaning against the bare fence
+kite_left = extrude2d([(0, -0.36), (-0.28, 0), (0, 0.36)], 0, 0.022) | rot(90, 0, 0) | move(2.10, 0.475, 0.415) | mat("kite_red", color=(0.86, 0.20, 0.16), roughness=0.55)
+kite_right = extrude2d([(0, 0.36), (0.28, 0), (0, -0.36)], 0, 0.022) | rot(90, 0, 0) | move(2.10, 0.475, 0.415) | mat("kite_yellow", color=(0.96, 0.78, 0.22), roughness=0.55)
+kite_tail = tube([(2.10, 0.50, 0.10), (2.03, 0.78, 0.062), (2.12, 1.02, 0.062), (2.04, 1.24, 0.062)], r=0.008) | mat("kite_string", color=(0.96, 0.94, 0.86), roughness=0.8)
+
+# marbles
+marble_blue = sphere(0.052, segs=24, rings=16, at=(-0.35, 1.42, 0.102)) | mat("marble_blue", color=(0.16, 0.42, 0.80), roughness=0.18, metallic=0.15)
+marble_green = sphere(0.052, segs=24, rings=16, at=(-0.22, 1.60, 0.102)) | mat("marble_green", color=(0.20, 0.62, 0.30), roughness=0.18, metallic=0.15)
+marble_amber = sphere(0.052, segs=24, rings=16, at=(-0.10, 1.32, 0.102)) | mat("marble_amber", color=(0.95, 0.66, 0.16), roughness=0.18, metallic=0.15)
+marble_red = sphere(0.052, segs=24, rings=16, at=(-0.42, 1.20, 0.102)) | mat("marble_red", color=(0.86, 0.22, 0.20), roughness=0.18, metallic=0.15)
+marble_pale = sphere(0.052, segs=24, rings=16, at=(-0.02, 1.55, 0.102)) | mat("marble_pale", color=(0.95, 0.86, 0.55), roughness=0.18, metallic=0.15)
+marble_purple = sphere(0.052, segs=24, rings=16, at=(-0.55, 1.58, 0.102)) | mat("marble_purple", color=(0.52, 0.32, 0.72), roughness=0.18, metallic=0.15)
+
+# piece of blue bottle-glass (translucent)
+blue_glass = box(0.12, 0.09, 0.20, z0=0.05, at=(0.15, 1.48, 0)) | mat("blue_glass", color=(0.35, 0.62, 0.88), roughness=0.08, transmission=0.75, ior=1.5)
+
+# brass door-knob / ornament
+brass_knob = sphere(0.055, segs=24, rings=16, at=(-0.28, 1.12, 0.105)) | mat("brass", color=(0.85, 0.68, 0.25), metallic=0.9, roughness=0.25)
+
+# tiny tin soldier
+tin_soldier = union([
+  cyl(0.035, 0.12, segs=16, z0=0.05, at=(-0.62, 1.02, 0)),
+  sphere(0.035, segs=18, rings=12, at=(-0.62, 1.02, 0.20))
+]) | mat("tin", color=(0.55, 0.62, 0.72), metallic=0.8, roughness=0.35)
+
+# a couple of bright wildflower tufts on the lawn for colour
+flower_yellow = sphere(0.085, segs=20, rings=14, at=(2.55, 2.00, 0.085)) | mat("flower_yellow", color=(0.98, 0.80, 0.20), roughness=0.7)
+flower_pink = sphere(0.075, segs=20, rings=14, at=(-1.90, 2.45, 0.075)) | mat("flower_pink", color=(0.95, 0.45, 0.58), roughness=0.7)

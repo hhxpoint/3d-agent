@@ -42,6 +42,13 @@
 - 新增 [examples/scenes/desk_workspace.sculta](../examples/scenes/desk_workspace.sculta)（18 部件桌面场景：bevel/shell/arc_tube/cone/icosphere/emissive 材质）+ 预览 `examples/scenes/desk_workspace.png`；`eval --strict --scene --critique` 输出 `OK parts=18` 且 critique 0 警告（约 33ms）。
 - README 顶部链接该手册。
 
+### Demo 场景（提示词 → 建模 → 校验 → GPU 终图）
+
+- 新增 `scenes/tom_sawyer_fence/`（`brief.md` + `scene.sculta`）：Mark Twain《汤姆·索亚历险记》第 2 章“周末刷栅栏”——**51 个命名部件**：汤姆（草帽 + 蓝背带裤 + 米白衬衫 + 蓝眼睛 + 光脚）坐木箱吃红苹果、本·罗杰斯（红衬衫 + 旧平底帽 + 棕靴）举长柄刷把嫩白灰刷上新木板（半刷白篱笆 + 新刷白块）、红黄拼色风筝与尾巴、6 颗彩色弹珠、蓝玻璃片、铜把手、铁皮小兵、白灰桶、大树、草坪/人行道、花球。strict 全水密、lint clean，eval ≈ 0.15 s；hero：`--zoom 0.46 --target=-0.15,1.05,1.12 --exposure=-0.30`（RTX 4060 OptiX · 128 spp · 1600×900，约 3 分钟）。
+- 新增 `scenes/boston_ivy_wall/`（`brief.md` + `scene.sculta`）：叶圣陶《爬山虎的脚》夏日小院墙——**56 个命名部件**：米白灰泥墙 + 赤陶瓦帽 + 木窗蓝玻璃 + 木门铜把手 + 石板小径 + 花盆花球；28 片心形叶尖朝下的爬山虎叶（嫩红 → 嫩绿 → 深绿分层）；两处“脚”特写：像蜗牛触角的 6 根嫩红细丝 + 小圆片巴墙，以及触墙后变灰的老脚；攀爬嫩茎、草坪花球。strict 全水密、lint clean，eval ≈ 0.1 s；hero：`--zoom 0.64 --target 0.0,0.5,1.30 --exposure=-0.35`（RTX 4060 OptiX · 128 spp · 1600×900，实测 177.5 s）。
+- 管线新增相机微调：`render_gpu_blender.py` / `scene_pipeline.py` 支持 `--zoom`（距离倍率）、`--target x,y,z`（看向点）、`--exposure EV`（负值请写 `--target=-0.15,...`）；`scene.sculta` 默认输出目录改为 `scenes/<slug>/out/`（已加入 `.gitignore`），默认名用目录 slug。
+- README 新增「Demo 画廊」板块 + `assets/readme/showcase_demos.png`（双 Demo 合成图）+ `demo_tom_sawyer.png` / `demo_boston_ivy.png` 成片；`scenes/README.md` 更新示例清单。
+
 ### 仓库主页升级（图文并茂）
 
 - 重写根 `README.md` 为 3d-agent 专属门面：`banner.svg` 横幅 + 徽章、**独特思考（CPU 快通道 vs GPU 质感通道）**、`pipeline.svg` 管线图、`showcase_compare.png` 同场景实拍对比、preset 表、输出树、快速开始与 MCP 接入、文档地图、上游署名与许可。

@@ -58,6 +58,31 @@
 
 ---
 
+## Demo 画廊：从提示词到成品（全部由本仓库管线产出）
+
+<p align="center">
+  <img src="assets/readme/showcase_demos.png" alt="Two demo scenes: Tom Sawyer whitewashing the fence and the Boston ivy courtyard wall" width="100%">
+</p>
+
+| Demo | 提示词 / 出处 | 场景工程 | 规模与校验 | 成片 |
+|---|---|---|---|---|
+| **01 · 汤姆·索亚周末刷栅栏** | Mark Twain《汤姆·索亚历险记》第 2 章 | [scene.sculta](scenes/tom_sawyer_fence/scene.sculta) · [brief.md](scenes/tom_sawyer_fence/brief.md) | 51 个命名部件 · strict 全水密 · lint clean（eval ≈ 0.14 s） | [demo_tom_sawyer.png](assets/readme/demo_tom_sawyer.png) |
+| **02 · 爬山虎的脚（叶圣陶）** | 小学课文《爬山虎的脚》· 夏日小院墙 | [scene.sculta](scenes/boston_ivy_wall/scene.sculta) · [brief.md](scenes/boston_ivy_wall/brief.md) | 56 个命名部件 · strict 全水密 · lint clean（eval ≈ 0.1 s） | [demo_boston_ivy.png](assets/readme/demo_boston_ivy.png) |
+
+- **01**：半刷白的木栅栏（左白右木）、白灰桶与长柄刷、红黄拼色风筝、彩色弹珠 / 蓝玻璃片 / 铜把手 / 铁皮小兵；**汤姆**（草帽、蓝背带裤、蓝眼睛、光脚）坐在木箱上吃苹果，**本·罗杰斯**（红衬衫、旧平底帽、棕靴）正把嫩白的灰刷上新木板——既有原著第 2 章的“交易”故事，也有阳光、草地、乔木的夏日色彩。
+- **02**：米白灰泥院墙 + 赤陶瓦墙帽 + 木窗蓝玻璃 + 木门 + 石板小径 + 花盆花球；带语义的**28 片叶尖朝下爬山虎叶**（嫩红 → 嫩绿 → 深绿），两处“脚”的特写：像蜗牛触角的**嫩红细丝 + 小圆片**巴住墙、以及触墙后**变灰的老脚**（呼应课文“一脚一脚地往上爬”）。
+- 两个 Demo 走的是同一条路径：`brief.md + scene.sculta` → `scripts/scene.sh <slug> --preset fast`（毫秒级 strict 校验 / 预览）→ `--preset hero`（RTX 4060 OptiX · 128 spp · 1600×900）→ `hero.png + preview.png + blueprint.svg + scene.glb + manifest.json + summary.md`。
+
+```bash
+# 复现（CPU 秒级）与出图（GPU hero）
+bash scripts/scene.sh tom_sawyer_fence --preset fast
+bash scripts/scene.sh tom_sawyer_fence --preset hero --zoom 0.46 --target=-0.15,1.05,1.12 --exposure=-0.30
+bash scripts/scene.sh boston_ivy_wall --preset fast
+bash scripts/scene.sh boston_ivy_wall --preset hero --zoom 0.64 --target 0.0,0.5,1.30 --exposure=-0.35
+```
+
+---
+
 ## 一键管线：`scripts/scene.sh`
 
 ```bash
