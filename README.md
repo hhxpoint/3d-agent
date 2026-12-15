@@ -8,6 +8,7 @@
 > - 上游跟踪与同步流程：[UPSTREAM.md](UPSTREAM.md)（`scripts/sync-upstream.sh` + 每周自动巡检 workflow）
 > - 本仓库改动记录：[docs/FORK_CHANGES.md](docs/FORK_CHANGES.md)
 > - **场景构建手册（CLI / MCP / 语法速查 / 流程 / 常见坑）**：[docs/3D-AGENT_GUIDE.md](docs/3D-AGENT_GUIDE.md)；示例场景：[examples/scenes/desk_workspace.sculta](examples/scenes/desk_workspace.sculta)
+> - **一键场景管线**：`scripts/scene.sh <scene|slug> [--preset fast|standard|hero]`（CPU 秒级迭代 → GPU OptiX/CUDA 质感终图 → hero.png + preview.png + blueprint.svg + scene.glb + manifest/summary）
 
 **A ~1.7 MB native / ~0.8 MB WASM pure-Rust headless 3D polyhedral modeling engine built for AI agents — CLI, WASM, and MCP server.**
 

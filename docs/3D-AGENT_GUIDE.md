@@ -116,7 +116,41 @@ printf '%s\n%s\n' \
 
 ---
 
-## 4. "建一个场景画面"的标准流程
+## 4. 一键场景管线（推荐入口：`scripts/scene.sh`）
+
+设计原则：**CPU 负责快（毫秒级建模/校验/预览），GPU 只在定稿时做质感精修**——快速迭代不占显卡，最终成品用 4060 OptiX/CUDA 出高质感图。
+
+```bash
+# 迭代：纯 CPU，~0.2s 出 preview / blueprint / glb / step
+bash scripts/scene.sh scenes/<slug>/scene.sculta --preset fast
+
+# 定稿（默认 standard）：CPU 校验 + GPU（OptiX/CUDA）终图
+bash scripts/scene.sh scenes/<slug>/scene.sculta --preset standard
+bash scripts/scene.sh scenes/<slug>/scene.sculta --preset hero        # 128 spp / 1600x900 / bloom / 影棚光
+bash scripts/scene.sh scenes/<slug>/scene.sculta --preset hero --samples 256 --width 1920 --height 1080
+```
+
+| preset | GPU | samples | 分辨率 | 渲染质量 | 实测（本机 RTX 4060 Laptop） |
+|---|---|---|---|---|---|
+| `fast` | 关 | - | - | - | 整管线 ~0.2 s（eval ~10–40 ms） |
+| `standard` | auto | 96 | 1280×720 | standard（bloom + AgX M-H contrast） | 约 40–70 s |
+| `hero` | auto | 128 | 1600×900 | hero（更柔灯光/更深反弹/bloom） | **137.9 s**（128 spp / 1600×900） |
+
+- GPU 模式：`--gpu auto`（默认，找到 Blender 就用 OptiX→CUDA→CPU 回退）/ `off` / `optix` / `cuda` / `cpu`；`--samples / --width / --height / --azimuth / --elevation / --lens / --no-bloom / --transparent / --no-ground / --dof` 可覆盖 preset。
+- 输出（默认 `<scene 目录>/out/<name>/`，可用 `--out-dir` 指定）：
+  - `hero.png`（GPU 终图；无 GPU 时回退为 preview）
+  - `preview.png`（CPU 四视图预览）
+  - `blueprint.svg`（带尺寸三视图蓝图）
+  - `scene.glb` + `--formats glb,step` 等（同一次 eval 导出）
+  - `manifest.json`（机器可读：状态/部件/lint/耗时/GPU 设备/所有输出路径）
+  - `summary.md`（人读摘要）、`eval.log`、`eval.json`、`gpu.log`
+- 退出码：eval 失败透传 sculta（1/2/3）；`--strict-lint` 有警告则退出 1 且跳过 GPU；显式 `--gpu` 失败退出 1。
+- 场景目录约定：`scenes/<slug>/` 放 `brief.md`（提示词/需求）+ `scene.sculta`，输出在 `out/`（`scripts/scene.sh <slug>` 也可直接写 slug）。
+- Agent 工作流：收到"生成一个 XX 场景"→ 拆部件写 `scenes/<slug>/scene.sculta` → `scene.sh <slug> --preset fast` 秒级验证并清 lint → `scene.sh <slug> --preset hero` 出终图 → 呈现 `hero.png` / `summary.md` / 模型路径。
+
+---
+
+## 5. "建一个场景画面"的标准流程
 
 1. **拆部件**：列出场景里独立的固体（每个固体 = 一个命名部件，如 `desk_top`、`mug`、`lamp`）。不要为了渲染把不同物体 `add()` 合并。
 2. **定单位与坐标**：Z 轴向上；默认米，写 `units("mm")` 则全场景 mm。先定"地面 z=0 / 桌面 z=0.76"这类基准面。
@@ -150,7 +184,7 @@ printf '%s\n%s\n' \
 
 ---
 
-## 5. Sculta-Pipe 速查
+## 6. Sculta-Pipe 速查
 
 - **语法**：`name = expr | op | op`（支持多行 `|`）；改名要写回：`plate = plate | cut(tool)`；`#` 注释；`//` 整除。
 - **参数化**：标量（跨 MCP eval 保留）、`def f(a, b=1) = expr`、`[expr for i in range(n)]`、列表即并集（`union([a,b])` / `plate | cut(_holes)`）、`_tmp` 局部、`del("name")`。
@@ -166,7 +200,7 @@ printf '%s\n%s\n' \
 
 ---
 
-## 6. 常见坑（实测）
+## 7. 常见坑（实测）
 
 | 症状 | 原因/处理 |
 |---|---|
@@ -183,7 +217,7 @@ printf '%s\n%s\n' \
 
 ---
 
-## 7. GPU 加速渲染通道（RTX 4060 等）
+## 8. GPU 加速渲染通道（RTX 4060 等）
 
 - **内置预览是纯 CPU**：`sculta` / `sculta-mcp` 的二进制只依赖 `KERNEL32 / ntdll / VCRUNTIME` 等系统 DLL，没有任何 CUDA/Vulkan/OpenGL 依赖；零 GPU 工作室渲染器（SSAO-lite + PNG）约 3ms 出图，专为 Agent 快速迭代设计。实测 18 部件桌面场景 `eval --strict --scene` 含 GLB+PNG+SVG 导出整进程约 0.2s、峰值内存 ~11 MB（简单模型 ~6 MB），对电脑基本没有负担。建模/布尔也走 CPU（仅大网格 ≥8000 三角形时布尔会开 2 个线程）。
 - **最终质量走 GPU（OptiX/CUDA）**：把 3d-agent 导出的 `.glb` 交给本机 Blender Cycles，用显卡渲染：
@@ -198,14 +232,15 @@ printf '%s\n%s\n' \
   ```
 
   - `scripts/render_gpu_blender.py` 会自动导入 GLB、按模型包围盒摆相机和三盏面光、加地面、开启降噪，并打印实际使用的 GPU 设备（实测本机 RTX 4060 Laptop：`Cycles device(s): NVIDIA GeForce RTX 4060 Laptop GPU (OPTIX)`）。默认相机方位角 145°（与内置 `iso` 视角同侧，+X/+Y）。
+  - **质感档 `--quality draft|standard|hero`**：控制反弹深度、自适应采样（hero: threshold 0.02 / min 24）、灯光柔和度、地面粗糙度与色彩管理（AgX；standard/hero 用 `AgX - Medium High Contrast`）。standard/hero 默认开启 **Bloom 辉光**（Blender 5.3 合成器 node group，让发光屏/台灯有柔光溢出）、**环境渐变背景**（冷灰蓝地平线 → 柔和顶光）；hero 进一步加大面光尺寸。`--no-bloom` 可关，`--dof --fstop 2.8` 可开景深。实测 hero（128 spp、1600×900）约 138 s，示例输出 `examples/scenes/desk_workspace_gpu.png`。
   - Blender 查找顺序：`$BLENDER_BIN` → `PATH` 里的 `blender` → `../.tools/blender-*/blender[.exe]`（便携版解压目录）。没有 Blender 时只影响这步 GPU 渲染与 `.blend` 导出，不影响 3d-agent 的建模/内置预览。
-  - 常用参数：`--device OPTIX|CUDA|CPU`、`--samples N`、`--width/--height`、`--azimuth/--elevation`（相机方位/俯仰角）、`--lens`、`--transparent`、`--no-ground`、`--no-denoise`、`--exposure EV`。
+  - 常用参数：`--device OPTIX|CUDA|CPU`、`--quality draft|standard|hero`、`--samples N`、`--width/--height`、`--azimuth/--elevation`（相机方位/俯仰角）、`--lens`、`--transparent`、`--no-ground`、`--no-bloom`、`--dof/--fstop`、`--no-denoise`、`--exposure EV`。
   - 安装 Blender 后，`sculta eval ... --out scene.blend`（`BLENDER_BIN` 或 `PATH` 里的 `blender`）的 `.blend` 导出桥也会自动可用。
   - 说明：GPU 只加速最终渲染；网格布尔等建模步骤仍然是 CPU（且不是性能瓶颈，除非超大网格）。
 
 ---
 
-## 8. 上游跟踪与维护
+## 9. 上游跟踪与维护
 
 ```bash
 # 检查上游是否有新提交（有更新退出码 1）

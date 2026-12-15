@@ -42,6 +42,13 @@
 - 新增 [examples/scenes/desk_workspace.sculta](../examples/scenes/desk_workspace.sculta)（18 部件桌面场景：bevel/shell/arc_tube/cone/icosphere/emissive 材质）+ 预览 `examples/scenes/desk_workspace.png`；`eval --strict --scene --critique` 输出 `OK parts=18` 且 critique 0 警告（约 33ms）。
 - README 顶部链接该手册。
 
+### 一键场景管线（CPU 快速迭代 + GPU 质感定稿）
+
+- 新增 `scripts/scene_pipeline.py` + `scripts/scene.sh` / `scripts/scene.cmd`：一条命令完成 strict eval + critique → CPU 预览/蓝图/GLB（可加 STEP）→ 可选 Blender GPU 终图 → 输出 `manifest.json` + `summary.md` + 日志。
+- 三档 preset：`fast`（纯 CPU，~0.2 s）、`standard`（GPU auto，96 spp，1280×720）、`hero`（GPU auto，128 spp，1600×900，Bloom + AgX Medium High Contrast + 渐变环境/柔光）；单项参数可覆盖；`--strict-lint` 可强制 0 lint 警告才出终图。
+- 升级 `scripts/render_gpu_blender.py`：`--quality draft|standard|hero`、`--bloom/--no-bloom`（Blender 5.3 compositor node group）、世界渐变光、AgX look、自适应采样、`--dof/--fstop`；实测本机 RTX 4060 Laptop OptiX：hero（128 spp / 1600×900）**137.9 s**；示例更新 `examples/scenes/desk_workspace_gpu.png`。
+- 新增 `scenes/README.md`：场景目录约定（`brief.md` + `scene.sculta` + `out/`）；`scripts/scene.sh <slug>` 支持直接写 slug。
+
 ### GPU 渲染通道与性能实测
 
 - 新增 `scripts/render_gpu_blender.py` + `scripts/render-gpu.sh`：把 3d-agent 导出的 `.glb` 交给本机 Blender Cycles（**OPTIX → CUDA → CPU 回退**）做最终渲染；自动按包围盒摆相机、三点面光、地面、降噪；打印实际使用的 GPU 设备；支持 `--samples/--width/--height/--azimuth/--elevation/--lens/--transparent/--no-ground/--exposure`。
